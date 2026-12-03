@@ -11,6 +11,8 @@ L["TabTop"] = "Top"
 -- Minimap button tooltip
 L["MinimapTooltipDefault"] = "Left click: toggle trinkets\nRight click: toggle options\nDrag: move icon"
 L["MinimapTooltipNoToggle"] = "Click: toggle options\nDrag: move icon"
+L["MinimapTooltipShift"] = "Shift+Click: lock/unlock windows"
+L["MinimapTooltipAlt"] = "Alt+Left click: toggle top trinket auto queue\nAlt+Right click: toggle bottom trinket auto queue"
 
 -- Check option labels
 L["Opt_ShowIcon"] = "Minimap Button"
@@ -123,8 +125,26 @@ L["ResetConfirm"] = "Are you sure you want to reset TrinketMenu to default state
 L["ResetYes"] = "Yes"
 L["ResetNo"] = "No"
 
+-- Slash commands
+L["Slash_Usage"] = "usage"
+L["Slash_Toggle"] = "toggle the window"
+L["Slash_Reset"] = "reset all settings"
+L["Slash_Clear"] = "clear all ignored/hidden trinkets"
+L["Slash_Opt"] = "summon options window"
+L["Slash_Lock"] = "toggles window lock"
+L["Slash_Scale"] = "sets an exact scale"
+L["Slash_Load"] = "loads a profile to top or bottom trinket"
+L["Slash_ProfileName"] = "profilename"
+L["Slash_Example"] = "ie:"
+L["Slash_Cleared"] = "Cleared all ignored/hidden trinkets."
+L["Slash_Alpha"] = "set alpha from 0.1 to 1.0"
+L["Slash_ScaleMain"] = "set exact main scale"
+L["Slash_ScaleMenu"] = "set exact menu scale"
+L["Slash_ScaleNote"] = "Note: You can drag the lower-right corner of either window to scale.  This slash command is for those who want to set an exact scale."
+
 -- Notifications
 L["ReadySoon"] = "%s ready soon!"
+L["Queued"] = "Queued: %s"
 L["Ready"] = "%s ready!"
 
 -- Stop queue sentinel

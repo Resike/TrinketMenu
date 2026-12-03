@@ -20,8 +20,8 @@
 
 Libs\LibStub\LibStub.lua
 
-Compat.lua
-Backdrops.lua
+TrinketMenuCompat.lua
+TrinketMenuBackdrops.lua
 Localization\Localization.lua
 Localization\Localization-enUS.lua
 Localization\Localization-deDE.lua

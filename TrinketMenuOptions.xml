@@ -61,7 +61,7 @@
 				self:RegisterForDrag("LeftButton")
 			</OnLoad>
 			<OnEnter>
-				TrinketMenu.OnTooltip(self, "TrinketMenu", (TrinketMenuOptions.DisableToggle == "ON") and TrinketMenu.L["MinimapTooltipNoToggle"] or TrinketMenu.L["MinimapTooltipDefault"])
+				TrinketMenu.MinimapButton_OnEnter(self)
 			</OnEnter>
 			<OnLeave>
 				GameTooltip:Hide()

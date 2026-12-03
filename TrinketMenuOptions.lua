@@ -145,6 +145,15 @@ function TrinketMenu.DragMinimapButton()
 	TrinketMenu.MoveMinimapButton()
 end
 
+function TrinketMenu.MinimapButton_OnEnter(self)
+	local text = (TrinketMenuOptions.DisableToggle == "ON") and L["MinimapTooltipNoToggle"] or L["MinimapTooltipDefault"]
+	text = text.."\n"..L["MinimapTooltipShift"]
+	if TrinketMenu.QueueInit then
+		text = text.."\n"..L["MinimapTooltipAlt"]
+	end
+	TrinketMenu.OnTooltip(self, L["Title"], text)
+end
+
 function TrinketMenu.MinimapButton_OnClick(button)
 	PlaySound(825)
 	if IsShiftKeyDown() then
@@ -383,12 +392,12 @@ end
 function TrinketMenu.SetCooldownFont(button)
 	local item = _G[button.."Time"]
 	if TrinketMenuOptions.LargeCooldown == "ON" then
-		item:SetFont("Fonts\\FRIZQT__.TTF", 16, "OUTLINE")
+		item:SetFont((NumberFontNormalLarge:GetFont()), 16, "OUTLINE")
 		item:SetTextColor(1, .82, 0, 1)
 		item:ClearAllPoints()
 		item:SetPoint("CENTER", button, "CENTER")
 	else
-		item:SetFont("Fonts\\ARIALN.TTF", 14, "OUTLINE")
+		item:SetFont((NumberFontNormal:GetFont()), 14, "OUTLINE")
 		item:SetTextColor(1, 1, 1, 1)
 		item:ClearAllPoints()
 		item:SetPoint("BOTTOM", button, "BOTTOM")

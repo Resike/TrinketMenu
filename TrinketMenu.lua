@@ -398,17 +398,18 @@ function TrinketMenu.Initialize()
 		TrinketMenu_MenuFrame:SetScale(TrinketMenuPerOptions.MenuScale)
 	end
 	TrinketMenu.ReflectAlpha()
-	TrinketMenu_Trinket0:SetAttribute("type", "item")
-	TrinketMenu_Trinket1:SetAttribute("type", "item")
-	TrinketMenu_Trinket0:SetAttribute("slot", 13)
-	TrinketMenu_Trinket1:SetAttribute("slot", 14)
+	TrinketMenu_Trinket0:SetAttribute("type", "macro")
+	TrinketMenu_Trinket1:SetAttribute("type", "macro")
+	-- Use a macro instead of the "item" action: its slot-only path calls C_Item.IsEquippableItem(nil), which errors on newer clients
+	TrinketMenu_Trinket0:SetAttribute("macrotext", "/use 13")
+	TrinketMenu_Trinket1:SetAttribute("macrotext", "/use 14")
 	if TrinketMenu.QueueInit then
 		-- Alt has a special purpose if queue installed
-		TrinketMenu_Trinket0:SetAttribute("alt-slot*", ATTRIBUTE_NOOP)
-		TrinketMenu_Trinket1:SetAttribute("alt-slot*", ATTRIBUTE_NOOP)
+		TrinketMenu_Trinket0:SetAttribute("alt-macrotext*", ATTRIBUTE_NOOP)
+		TrinketMenu_Trinket1:SetAttribute("alt-macrotext*", ATTRIBUTE_NOOP)
 	end
-	TrinketMenu_Trinket0:SetAttribute("shift-slot*", ATTRIBUTE_NOOP)
-	TrinketMenu_Trinket1:SetAttribute("shift-slot*", ATTRIBUTE_NOOP)
+	TrinketMenu_Trinket0:SetAttribute("shift-macrotext*", ATTRIBUTE_NOOP)
+	TrinketMenu_Trinket1:SetAttribute("shift-macrotext*", ATTRIBUTE_NOOP)
 	TrinketMenu.ReflectMenuOnRight()
 	TrinketMenu.InitTimers()
 	TrinketMenu.CreateTimer("UpdateWornTrinkets", TrinketMenu.UpdateWornTrinkets, .75)
@@ -488,8 +489,8 @@ function TrinketMenu.ReflectMenuOnRight()
 	if InCombatLockdown() then
 		return
 	end
-	TrinketMenu_Trinket0:SetAttribute("slot2", TrinketMenuOptions.MenuOnRight == "ON" and ATTRIBUTE_NOOP or nil)
-	TrinketMenu_Trinket1:SetAttribute("slot2", TrinketMenuOptions.MenuOnRight == "ON" and ATTRIBUTE_NOOP or nil)
+	TrinketMenu_Trinket0:SetAttribute("macrotext2", TrinketMenuOptions.MenuOnRight == "ON" and ATTRIBUTE_NOOP or nil)
+	TrinketMenu_Trinket1:SetAttribute("macrotext2", TrinketMenuOptions.MenuOnRight == "ON" and ATTRIBUTE_NOOP or nil)
 end
 
 -- Returns true if the player is really dead or ghost, not merely FD
@@ -542,10 +543,11 @@ function TrinketMenu.FindItem(item, includeInventory)
 		end
 	end
 	item = tostring(item)
+	local byID = string.find(item, "^%d+$") ~= nil
 	if includeInventory then
 		for i = 13, 14 do
 			local itemLink = GetInventoryItemLink("player", i)
-			if itemLink and (item == strmatch(itemLink, "item:(%d+)") or item == C_Item.GetItemInfo(itemLink)) then
+			if itemLink and (item == strmatch(itemLink, "item:(%d+)") or (not byID and item == C_Item.GetItemInfo(itemLink))) then
 				return i
 			end
 		end
@@ -554,7 +556,7 @@ function TrinketMenu.FindItem(item, includeInventory)
 	for i = 0, 4 do
 		for j = 1, TrinketMenu.GetContainerNumSlots(i) do
 			local containerItemLink = TrinketMenu.GetContainerItemLink(i, j)
-			if containerItemLink and (item == strmatch(containerItemLink, "item:(%d+)") or item == C_Item.GetItemInfo(containerItemLink)) then
+			if containerItemLink and (item == strmatch(containerItemLink, "item:(%d+)") or (not byID and item == C_Item.GetItemInfo(containerItemLink))) then
 				local level = GetDetailedItemLevelInfo and GetDetailedItemLevelInfo(containerItemLink) or 0
 				if not bestLevel or level > bestLevel then
 					bestBag, bestSlot, bestLevel = i, j, level
@@ -597,14 +599,15 @@ function TrinketMenu.OnEvent(self, event, ...)
 		TrinketMenu.UpdateWornCooldowns(1)
 	elseif event == "PET_BATTLE_OPENING_START" then
 		if TrinketMenuOptions.HidePetBattle == "ON" then
+			-- Record the menu first, hiding MainFrame also hides the menu
+			TrinketMenu_MenuFrame.WasShown = TrinketMenu_MenuFrame:IsShown()
 			TrinketMenu_MainFrame.WasShown = TrinketMenu_MainFrame:IsShown()
 			if TrinketMenu_MainFrame.WasShown then
+				TrinketMenu.PetBattleHide = true
 				TrinketMenu_MainFrame:Hide()
+				TrinketMenu.PetBattleHide = nil
 			end
-			TrinketMenu_MenuFrame.WasShown = TrinketMenu_MenuFrame:IsShown()
-			if TrinketMenu_MenuFrame.WasShown then
-				TrinketMenu_MenuFrame:Hide()
-			end
+			TrinketMenu_MenuFrame:Hide()
 		end
 	elseif event == "PET_BATTLE_CLOSE" then
 		if TrinketMenuOptions.HidePetBattle == "ON" then
@@ -614,6 +617,8 @@ function TrinketMenu.OnEvent(self, event, ...)
 			if TrinketMenu_MenuFrame.WasShown then
 				TrinketMenu_MenuFrame:Show()
 			end
+			TrinketMenu_MainFrame.WasShown = nil
+			TrinketMenu_MenuFrame.WasShown = nil
 		end
 	elseif (event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_UNGHOST" or event == "PLAYER_ALIVE") and not TrinketMenu.IsPlayerReallyDead() then
 		if TrinketMenu.CombatQueue[0] or TrinketMenu.CombatQueue[1] then
@@ -668,7 +673,8 @@ function TrinketMenu.UpdateWornTrinkets()
 		TrinketMenu.BuildMenu()
 	end
 	-- Show the window once trinkets are available if it was skipped at login (no trinket data yet)
-	if TrinketMenu.Initialized and TrinketMenuPerOptions.Visible == "ON" and not TrinketMenu_MainFrame:IsShown() and not InCombatLockdown() and (GetInventoryItemLink("player", 13) or GetInventoryItemLink("player", 14)) then
+	local inPetBattle = C_PetBattles and C_PetBattles.IsInBattle()
+	if TrinketMenu.Initialized and TrinketMenuPerOptions.Visible == "ON" and not TrinketMenu_MainFrame:IsShown() and not InCombatLockdown() and not inPetBattle and (GetInventoryItemLink("player", 13) or GetInventoryItemLink("player", 14)) then
 		TrinketMenu_MainFrame:Show()
 	end
 end
@@ -704,7 +710,7 @@ function TrinketMenu.SlashHandler(msg)
 		TrinketMenu.ResetSettings()
 	elseif msg == "clear" then
 		wipe(TrinketMenuPerOptions.Hidden)
-		DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00TrinketMenu: Cleared all ignored/hidden trinkets.")
+		DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00TrinketMenu: "..L["Slash_Cleared"])
 	elseif string.find(msg, "alpha") then
 		local _, _, alpha = string.find(msg, "alpha (.+)")
 		alpha = tonumber(alpha)
@@ -712,7 +718,7 @@ function TrinketMenu.SlashHandler(msg)
 			TrinketMenuPerOptions.Alpha = alpha
 		else
 			DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00TrinketMenu alpha:")
-			DEFAULT_CHAT_FRAME:AddMessage("trinket alpha (number) : set alpha from 0.1 to 1.0")
+			DEFAULT_CHAT_FRAME:AddMessage("/trinket alpha (number) : "..L["Slash_Alpha"])
 		end
 		TrinketMenu.ReflectAlpha()
 	elseif string.find(msg, "scale") then
@@ -728,10 +734,10 @@ function TrinketMenu.SlashHandler(msg)
 		end
 		if not tonumber(menuscale) and not tonumber(mainscale) then
 			DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00TrinketMenu scale:")
-			DEFAULT_CHAT_FRAME:AddMessage("/trinket scale main (number) : set exact main scale")
-			DEFAULT_CHAT_FRAME:AddMessage("/trinket scale menu (number) : set exact menu scale")
-			DEFAULT_CHAT_FRAME:AddMessage("ie, /trinket scale menu 0.85")
-			DEFAULT_CHAT_FRAME:AddMessage("Note: You can drag the lower-right corner of either window to scale.  This slash command is for those who want to set an exact scale.")
+			DEFAULT_CHAT_FRAME:AddMessage("/trinket scale main (number) : "..L["Slash_ScaleMain"])
+			DEFAULT_CHAT_FRAME:AddMessage("/trinket scale menu (number) : "..L["Slash_ScaleMenu"])
+			DEFAULT_CHAT_FRAME:AddMessage(L["Slash_Example"].." /trinket scale menu 0.85")
+			DEFAULT_CHAT_FRAME:AddMessage(L["Slash_ScaleNote"])
 		end
 		TrinketMenu.FrameToScale = nil
 		TrinketMenuPerOptions.MainScale = TrinketMenu_MainFrame:GetScale()
@@ -740,16 +746,16 @@ function TrinketMenu.SlashHandler(msg)
 		TrinketMenu_OptMenuScaleSlider:SetValue(TrinketMenuPerOptions.MenuScale)
 	elseif string.find(msg, "load") then
 		DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00TrinketMenu load:")
-		DEFAULT_CHAT_FRAME:AddMessage("/trinket load (top|bottom) profilename\nie: /trinket load bottom PvP")
+		DEFAULT_CHAT_FRAME:AddMessage("/trinket load (top|bottom) "..L["Slash_ProfileName"].."\n"..L["Slash_Example"].." /trinket load bottom PvP")
 	else
-		DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00TrinketMenu useage:")
-		DEFAULT_CHAT_FRAME:AddMessage("/trinket or /trinketmenu : toggle the window")
-		DEFAULT_CHAT_FRAME:AddMessage("/trinket reset : reset all settings")
-		DEFAULT_CHAT_FRAME:AddMessage("/trinket clear : clear all ignored/hidden trinkets")
-		DEFAULT_CHAT_FRAME:AddMessage("/trinket opt : summon options window")
-		DEFAULT_CHAT_FRAME:AddMessage("/trinket lock|unlock : toggles window lock")
-		DEFAULT_CHAT_FRAME:AddMessage("/trinket scale main|menu (number) : sets an exact scale")
-		DEFAULT_CHAT_FRAME:AddMessage("/trinket load top|bottom profilename : loads a profile to top or bottom trinket")
+		DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00TrinketMenu "..L["Slash_Usage"]..":")
+		DEFAULT_CHAT_FRAME:AddMessage("/trinket, /trinketmenu : "..L["Slash_Toggle"])
+		DEFAULT_CHAT_FRAME:AddMessage("/trinket reset : "..L["Slash_Reset"])
+		DEFAULT_CHAT_FRAME:AddMessage("/trinket clear : "..L["Slash_Clear"])
+		DEFAULT_CHAT_FRAME:AddMessage("/trinket opt : "..L["Slash_Opt"])
+		DEFAULT_CHAT_FRAME:AddMessage("/trinket lock|unlock : "..L["Slash_Lock"])
+		DEFAULT_CHAT_FRAME:AddMessage("/trinket scale main|menu (number) : "..L["Slash_Scale"])
+		DEFAULT_CHAT_FRAME:AddMessage("/trinket load top|bottom "..L["Slash_ProfileName"].." : "..L["Slash_Load"])
 	end
 end
 
@@ -798,6 +804,15 @@ end
 
 -- Timers
 
+-- Inserts a link into the active chat edit box, returns true if it was inserted
+function TrinketMenu.InsertChatLink(link)
+	local insertLink = ChatEdit_InsertLink or (ChatFrameUtil and ChatFrameUtil.InsertLink)
+	return insertLink and insertLink(link) or false
+end
+
+TrinketMenu.TimerPool = { }
+TrinketMenu.Timers = { }
+
 function TrinketMenu.InitTimers()
 	TrinketMenu.TimerPool = { }
 	TrinketMenu.Timers = { }
@@ -817,7 +832,11 @@ function TrinketMenu.IsTimerActive(name)
 end
 
 function TrinketMenu.StartTimer(name, delay)
-	TrinketMenu.TimerPool[name].elapsed = delay or TrinketMenu.TimerPool[name].delay
+	local timer = TrinketMenu.TimerPool[name]
+	if not timer then
+		return -- Not created yet, setup has not run
+	end
+	timer.elapsed = delay or timer.delay
 	if not TrinketMenu.IsTimerActive(name) then
 		table.insert(TrinketMenu.Timers, name)
 		TrinketMenu_TimersFrame:Show()
@@ -880,8 +899,9 @@ function TrinketMenu.MainTrinket_OnClick(self, button, down)
 			TrinketMenu.BuildMenu()
 		end
 	elseif IsShiftKeyDown() and down then
-		if ChatFrame1EditBox:IsVisible() then
-			ChatFrame1EditBox:Insert(GetInventoryItemLink("player", self:GetID()) or "")
+		local link = GetInventoryItemLink("player", self:GetID())
+		if link then
+			TrinketMenu.InsertChatLink(link)
 		end
 	elseif IsAltKeyDown() and not down and TrinketMenu.QueueInit then
 		local which = self:GetID() - 13
@@ -902,9 +922,13 @@ end
 
 function TrinketMenu.MenuTrinket_OnClick(self, button, down)
 	self:SetChecked(false)
-	if IsShiftKeyDown() and ChatFrame1EditBox:IsVisible() then
-		ChatFrame1EditBox:Insert(TrinketMenu.GetContainerItemLink(TrinketMenu.BaggedTrinkets[self:GetID()].bag, TrinketMenu.BaggedTrinkets[self:GetID()].slot))
-	elseif IsAltKeyDown() then
+	local trinket = TrinketMenu.BaggedTrinkets[self:GetID()]
+	local link = TrinketMenu.GetContainerItemLink(trinket.bag, trinket.slot)
+	-- Without an open chat box, Shift+Click equips and keeps the menu open
+	if IsShiftKeyDown() and link and TrinketMenu.InsertChatLink(link) then
+		return
+	end
+	if IsAltKeyDown() then
 		local _, _, itemID = string.find(TrinketMenu.GetContainerItemLink(TrinketMenu.BaggedTrinkets[self:GetID()].bag, TrinketMenu.BaggedTrinkets[self:GetID()].slot) or "", "item:(%d+)")
 		if not itemID then
 			return
@@ -921,12 +945,13 @@ function TrinketMenu.MenuTrinket_OnClick(self, button, down)
 			local _, _, canCooldown = TrinketMenu.GetContainerItemCooldown(TrinketMenu.BaggedTrinkets[self:GetID()].bag, TrinketMenu.BaggedTrinkets[self:GetID()].slot)
 			if canCooldown == 0 or canCooldown == false or TrinketMenuOptions.StopOnSwap == "ON" then -- If incoming trinket can't go on cooldown
 				TrinketMenuQueue.Enabled[slot - 13] = nil -- Turn off autoqueue
+				TrinketMenu.CombatQueue[slot - 13] = nil
 				TrinketMenu.ReflectQueueEnabled()
+				TrinketMenu.UpdateCombatQueue()
 			end
 		end
 		-- Equip the exact copy that was clicked, not just any trinket with the same name
-		local trinket = TrinketMenu.BaggedTrinkets[self:GetID()]
-		TrinketMenu.EquipTrinketByName(TrinketMenu.GetContainerItemLink(trinket.bag, trinket.slot) or trinket.name, slot)
+		TrinketMenu.EquipTrinketByName(link or trinket.name, slot)
 		if not IsShiftKeyDown() and TrinketMenuOptions.KeepOpen == "OFF" then
 			TrinketMenu_MenuFrame:Hide()
 		end
@@ -1133,7 +1158,7 @@ function TrinketMenu.TooltipUpdate()
 		TrinketMenu.ShrinkTooltip(TrinketMenu.TooltipOwner) -- If TinyTooltips on, shrink it
 		if TrinketMenu.TooltipType == "INVENTORY" and TrinketMenu.TooltipBag then
 			-- Combat queue entries are item links, show just the name
-			GameTooltip:AddLine("Queued: "..(strmatch(TrinketMenu.TooltipBag, "%[(.-)%]") or TrinketMenu.TooltipBag))
+			GameTooltip:AddLine(format(L["Queued"], strmatch(TrinketMenu.TooltipBag, "%[(.-)%]") or TrinketMenu.TooltipBag))
 		end
 		GameTooltip:Show()
 		if cooldown == 0 then
@@ -1454,7 +1479,10 @@ end
 
 function TrinketMenu.OnHide()
 	TrinketMenu_MenuFrame:Hide()
-	TrinketMenuPerOptions.Visible = "OFF"
+	-- Only remember a hide the user asked for, not a hidden parent (Alt+Z, cinematics) or a pet battle
+	if not TrinketMenu_MainFrame:IsShown() and not TrinketMenu.PetBattleHide then
+		TrinketMenuPerOptions.Visible = "OFF"
+	end
 end
 
 function TrinketMenu.ReflectAlpha()

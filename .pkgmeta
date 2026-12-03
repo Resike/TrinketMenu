@@ -3,5 +3,6 @@ package-as: TrinketMenu
 enable-nolib-creation: no
 
 ignore:
+    - .gitignore
     - .vscode
     - .wowluarc.json

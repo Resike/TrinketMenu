@@ -10,8 +10,6 @@ local select = select
 
 local L = TrinketMenu.L
 
-local IsVanillaClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
-
 TrinketMenu.PausedQueue = { } -- 0 or 1 whether queue is paused
 
 local TRINKET_KEEP_BUFF_AFTER_SWAP = {
@@ -148,8 +146,10 @@ function TrinketMenu.SortScrollFrameUpdate()
 				if quality then -- GetItemInfo may not be valid early on after patches
 					r, g, b = C_Item.GetItemQualityColor(quality)
 					itemName:SetTextColor(r, g, b)
-					itemIcon:SetVertexColor(1, 1, 1)
+				else
+					itemName:SetTextColor(1, 1, 1)
 				end
+				itemIcon:SetVertexColor(1, 1, 1)
 				item:Show()
 				if idx == TrinketMenu.SortSelected then
 					TrinketMenu.LockHighlight(item)
@@ -320,7 +320,13 @@ function TrinketMenu.SortKeepEquipped_OnClick(self)
 end
 
 function TrinketMenu.TabCheck_OnClick(self)
-	TrinketMenuQueue.Enabled[3 - self:GetID()] = self:GetChecked()
+	local which = 3 - self:GetID()
+	if self:GetChecked() then
+		TrinketMenuQueue.Enabled[which] = true
+	else
+		TrinketMenuQueue.Enabled[which] = nil
+		TrinketMenu.CombatQueue[which] = nil
+	end
 	TrinketMenu.UpdateCombatQueue()
 	TrinketMenu.PeriodicQueueCheck()
 end
@@ -365,32 +371,32 @@ function TrinketMenu.ProcessAutoQueue(which)
 	if IsInventoryItemLocked(13 + which) then
 		return
 	end -- Leave if slot being swapped
-	if (IsVanillaClassic and CastingInfo and (CastingInfo() or ChannelInfo())) or (not IsVanillaClassic and (UnitCastingInfo("player") or UnitChannelInfo("player"))) then
+	if (UnitCastingInfo and (UnitCastingInfo("player") or UnitChannelInfo("player"))) or (not UnitCastingInfo and CastingInfo and (CastingInfo() or ChannelInfo())) then
 		return
 	end -- Leave if player is casting/channeling
 	if TrinketMenu.PausedQueue[which] then
 		icon:SetVertexColor(1, .5, .5) -- Leave if SetQueue(which, "PAUSE")
 		return
 	end
-	if TrinketMenuQueue.Stats[id] then
-		if TrinketMenuQueue.Stats[id].keep then
-			icon:SetVertexColor(1, .5, .5)
-			return -- Leave if .keep flag set on this item
+	local stats = TrinketMenuQueue.Stats[id]
+	if stats and stats.keep then
+		icon:SetVertexColor(1, .5, .5)
+		return -- Leave if .keep flag set on this item
+	end
+	if stats and stats.delay then
+		-- Leave if currently equipped trinket is on cooldown for less than its delay
+		if start > 0 and (duration - timeLeft) > 30 and timeLeft < stats.delay then
+			icon:SetDesaturated(true)
+			return
 		end
-		if TrinketMenuQueue.Stats[id].delay then
-			-- Leave if currently equipped trinket is on cooldown for less than its delay
-			if start > 0 and (duration - timeLeft) > 30 and timeLeft < TrinketMenuQueue.Stats[id].delay then
-				icon:SetDesaturated(true)
-				return
-			end
-		else
-			local buffName = C_Item.GetItemSpell(id)
-			if buffName then
-				if AuraUtil.FindAuraByName(buffName, "player", "HELPFUL") or (start > 0 and (duration - timeLeft) > 30 and timeLeft < 1) then
-					if not TRINKET_KEEP_BUFF_AFTER_SWAP[id] then
-						icon:SetDesaturated(true)
-						return
-					end
+	else
+		-- Without a delay, leave while the trinket's buff is active (or it was just used)
+		local buffName = C_Item.GetItemSpell(id)
+		if buffName then
+			if AuraUtil.FindAuraByName(buffName, "player", "HELPFUL") or (start > 0 and (duration - timeLeft) > 30 and timeLeft < 1) then
+				if not TRINKET_KEEP_BUFF_AFTER_SWAP[id] then
+					icon:SetDesaturated(true)
+					return
 				end
 			end
 		end
@@ -466,6 +472,7 @@ function TrinketMenu.SetQueue(which, ...)
 		TrinketMenu.PausedQueue[which] = nil
 	elseif cmd == "OFF" then
 		TrinketMenuQueue.Enabled[which] = nil
+		TrinketMenu.CombatQueue[which] = nil
 		TrinketMenu.PausedQueue[which] = nil
 	elseif cmd == "PAUSE" then
 		TrinketMenu.PausedQueue[which] = true
