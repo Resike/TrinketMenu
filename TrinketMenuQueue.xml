@@ -526,11 +526,11 @@
 							<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_Sort8" relativePoint = "BOTTOMLEFT"/>
 						</Anchors>
 					</Button>
-				<ScrollFrame name = "TrinketMenu_SortScroll" inherits = "FauxScrollFrameTemplate">
-					<Anchors>
-						<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_Sort1" relativePoint = "TOPLEFT"/>
-						<Anchor point = "BOTTOMRIGHT" relativeTo = "TrinketMenu_Sort9" relativePoint = "BOTTOMRIGHT"/>
-					</Anchors>
+					<ScrollFrame name = "TrinketMenu_SortScroll" inherits = "FauxScrollFrameTemplate">
+						<Anchors>
+							<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_Sort1" relativePoint = "TOPLEFT"/>
+							<Anchor point = "BOTTOMRIGHT" relativeTo = "TrinketMenu_Sort9" relativePoint = "BOTTOMRIGHT"/>
+						</Anchors>
 						<Layers>
 							<Layer level = "BACKGROUND">
 								<Texture file = "Interface\ChatFrame\ChatFrameBackground">

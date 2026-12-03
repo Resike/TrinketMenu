@@ -359,7 +359,7 @@ function TrinketMenu.PeriodicQueueCheck()
 	end
 end
 
--- which = 0 or 1, decides if a trinket should be equipped and equips if so
+-- Decides if a trinket should be equipped into slot which (0 or 1) and equips it if so
 function TrinketMenu.ProcessAutoQueue(which)
 	local _, _, id = string.find(GetInventoryItemLink("player", 13 + which) or "", "item:(%d+)")
 	if not id then
@@ -525,7 +525,7 @@ end
 
 -- Profiles
 
--- add="add" or "remove" to add or remove "frame" from UISpecialFrames
+-- Adds or removes frame from UISpecialFrames, add is "add" or "remove"
 function TrinketMenu.Escable(frame, add)
 	local found
 	for i in pairs(UISpecialFrames) do

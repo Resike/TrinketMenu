@@ -20,7 +20,6 @@ local L = TrinketMenu.L
 local Masque = LibStub("Masque", true)
 
 local IsClassic = WOW_PROJECT_ID >= WOW_PROJECT_CLASSIC
-local IsVanillaClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
 local IsModernUI = IsRetail or IsForever
@@ -43,6 +42,7 @@ function TrinketMenu.LoadDefaults()
 		CooldownCount = "OFF",			-- Whether to display numerical cooldown counters
 		CooldownCountBlizzard = "ON",	-- Whether to display numerical blizzard cooldown counters
 		CooldownCountOmniCC = "ON",		-- Whether to display numerical omnicc cooldown counters
+		CooldownCountCCC = "ON",		-- Whether to display numerical classiccooldowncount cooldown counters
 		LargeCooldown = "ON",			-- Whether cooldown numbers are large or small
 		TooltipFollow = "OFF",			-- Whether tooltips follow the mouse
 		KeepOpen = "OFF",				-- Whether menu hides after use
@@ -92,15 +92,15 @@ _G["BINDING_NAME_Toggle TrinketMenu"] = L["BindingToggle"]
 TrinketMenu.MaxTrinkets = 30 -- Add more to TrinketMenu_MenuFrame if this changes
 TrinketMenu.BaggedTrinkets = { } -- Indexed by number, 1-30 of trinkets in the menu
 TrinketMenu.NumberOfTrinkets = 0 -- Number of trinkets in the menu
-TrinketMenu.CombatQueue = { } -- [0] or [1] = name of trinket queued for slot 0 or 1
+TrinketMenu.CombatQueue = { } -- [0] or [1] = item link (or name) of the trinket queued for slot 0 or 1
 TrinketMenu.Corners = {"TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT"}
 
 -- Local functions
 
 -- Dock-dependant offset and directions: MainDock..MenuDock
--- x/yoff   = offset MenuFrame is positioned to MainFrame
--- x/ydir   = direction trinkets are added to menu
--- x/ystart = starting offset when building a menu, relativePoint MenuDock
+-- Offset (x/yoff): where MenuFrame is positioned relative to MainFrame
+-- Direction (x/ydir): the direction trinkets are added to the menu
+-- Start (x/ystart): starting offset when building a menu, relativePoint MenuDock
 if IsModernUI then
 	TrinketMenu.DockStats = {
 		["TOPRIGHTTOPLEFT"] =			{ xoff = -7, yoff = 0, xdir = 1, ydir = -1, xstart = 4, ystart = -4 },
@@ -384,6 +384,7 @@ function TrinketMenu.Initialize()
 	options.HidePetBattle = options.HidePetBattle or "ON" -- 6.0.3
 	options.CooldownCountBlizzard = options.CooldownCountBlizzard or "ON" -- 11.1.6
 	options.CooldownCountOmniCC = options.CooldownCountOmniCC or "ON" -- 11.1.6
+	options.CooldownCountCCC = options.CooldownCountCCC or "ON" -- 12.1.7
 	TrinketMenuPerOptions.Alpha = TrinketMenuPerOptions.Alpha or 1 -- 3.5
 	TrinketMenuPerOptions.Hidden = TrinketMenuPerOptions.Hidden or { }
 	options.MenuOnRight = options.MenuOnRight or "OFF" -- 3.61
@@ -428,46 +429,7 @@ function TrinketMenu.Initialize()
 	if options.CooldownCount == "ON" or options.NotifyThirty == "ON" or options.Notify == "ON" then
 		TrinketMenu.StartTimer("CooldownUpdate")
 	end
-	if TrinketMenu_Trinket0 and TrinketMenu_Trinket0.cooldown then
-		if options.CooldownCountBlizzard == "ON" then
-			TrinketMenu_Trinket0.cooldown:SetHideCountdownNumbers(false)
-		else
-			TrinketMenu_Trinket0.cooldown:SetHideCountdownNumbers(true)
-		end
-		if options.CooldownCountOmniCC == "ON" then
-			TrinketMenu_Trinket0.cooldown.noCooldownCount = false
-		else
-			TrinketMenu_Trinket0.cooldown.noCooldownCount = true
-
-		end
-	end
-	if TrinketMenu_Trinket1 and TrinketMenu_Trinket1.cooldown then
-		if options.CooldownCountBlizzard == "ON" then
-			TrinketMenu_Trinket1.cooldown:SetHideCountdownNumbers(false)
-		else
-			TrinketMenu_Trinket1.cooldown:SetHideCountdownNumbers(true)
-		end
-		if options.CooldownCountOmniCC == "ON" then
-			TrinketMenu_Trinket1.cooldown.noCooldownCount = false
-		else
-			TrinketMenu_Trinket1.cooldown.noCooldownCount = true
-		end
-	end
-	for i = 1, TrinketMenu.MaxTrinkets do
-		local menuButton = _G["TrinketMenu_Menu"..i]
-		if menuButton and menuButton.cooldown then
-			if options.CooldownCountBlizzard == "ON" then
-				menuButton.cooldown:SetHideCountdownNumbers(false)
-			else
-				menuButton.cooldown:SetHideCountdownNumbers(true)
-			end
-			if options.CooldownCountOmniCC == "ON" then
-				menuButton.cooldown.noCooldownCount = false
-			else
-				menuButton.cooldown.noCooldownCount = true
-			end
-		end
-	end
+	TrinketMenu.ReflectCooldownCounts()
 	TrinketMenu.QueueUpdate()
 	--TrinketMenu.StartTimer("QueueUpdate")
 	--TrinketMenu.ReflectRedRange()
@@ -495,11 +457,8 @@ end
 
 -- Returns true if the player is really dead or ghost, not merely FD
 function TrinketMenu.IsPlayerReallyDead()
-	if IsVanillaClassic then
-		return UnitIsDeadOrGhost("player") and not UnitIsFeignDeath("player")
-	else
-		return UnitIsDeadOrGhost("player")
-	end
+	-- On clients where UnitIsDeadOrGhost is true while feigning (Vanilla era), UnitIsFeignDeath tells them apart
+	return UnitIsDeadOrGhost("player") and not (UnitIsFeignDeath and UnitIsFeignDeath("player"))
 end
 
 function TrinketMenu.ItemInfo(slot)
@@ -708,6 +667,8 @@ function TrinketMenu.SlashHandler(msg)
 		TrinketMenu.ReflectLock()
 	elseif msg == "reset" then
 		TrinketMenu.ResetSettings()
+	elseif msg == "resetpos" then
+		TrinketMenu.ResetPosition()
 	elseif msg == "clear" then
 		wipe(TrinketMenuPerOptions.Hidden)
 		DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00TrinketMenu: "..L["Slash_Cleared"])
@@ -751,6 +712,7 @@ function TrinketMenu.SlashHandler(msg)
 		DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00TrinketMenu "..L["Slash_Usage"]..":")
 		DEFAULT_CHAT_FRAME:AddMessage("/trinket, /trinketmenu : "..L["Slash_Toggle"])
 		DEFAULT_CHAT_FRAME:AddMessage("/trinket reset : "..L["Slash_Reset"])
+		DEFAULT_CHAT_FRAME:AddMessage("/trinket resetpos : "..L["Slash_ResetPos"])
 		DEFAULT_CHAT_FRAME:AddMessage("/trinket clear : "..L["Slash_Clear"])
 		DEFAULT_CHAT_FRAME:AddMessage("/trinket opt : "..L["Slash_Opt"])
 		DEFAULT_CHAT_FRAME:AddMessage("/trinket lock|unlock : "..L["Slash_Lock"])
@@ -771,6 +733,25 @@ function TrinketMenu.ResetSettings()
 		end
 	}
 	StaticPopup_Show("TRINKETMENURESET")
+end
+
+-- Moves the main window to the middle of the screen and saves that position
+function TrinketMenu.ResetPosition()
+	-- The main window holds secure buttons, it can't be moved in combat
+	if InCombatLockdown() then
+		DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00TrinketMenu: "..L["Slash_ResetPosCombat"])
+		return
+	end
+	local frame = TrinketMenu_MainFrame
+	frame:ClearAllPoints()
+	frame:SetPoint("CENTER", UIParent, "CENTER")
+	-- Store it the same way dragging does, as the top left corner
+	TrinketMenuPerOptions.XPos = frame:GetLeft()
+	TrinketMenuPerOptions.YPos = frame:GetTop()
+	frame:ClearAllPoints()
+	frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", TrinketMenuPerOptions.XPos, TrinketMenuPerOptions.YPos)
+	TrinketMenu.DockWindows()
+	DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00TrinketMenu: "..L["Slash_ResetPosDone"])
 end
 
 -- Window Movement
@@ -1045,6 +1026,28 @@ end
 
 -- Cooldowns
 
+-- Applies the Blizzard, OmniCC and CCC (ClassicCooldownCount) countdown options to one cooldown frame
+local function ReflectCooldownCount(cooldown)
+	if not cooldown then
+		return
+	end
+	local options = TrinketMenuOptions
+	local useCCC = options.CooldownCountCCC == "ON"
+	cooldown:SetHideCountdownNumbers(options.CooldownCountBlizzard ~= "ON")
+	-- CCC also honors noCooldownCount, so it is only set when neither text addon may draw
+	cooldown.noCooldownCount = options.CooldownCountOmniCC ~= "ON" and not useCCC
+	cooldown.noCCC = not useCCC
+end
+
+function TrinketMenu.ReflectCooldownCounts()
+	ReflectCooldownCount(TrinketMenu_Trinket0 and TrinketMenu_Trinket0.cooldown)
+	ReflectCooldownCount(TrinketMenu_Trinket1 and TrinketMenu_Trinket1.cooldown)
+	for i = 1, TrinketMenu.MaxTrinkets do
+		local menuButton = _G["TrinketMenu_Menu"..i]
+		ReflectCooldownCount(menuButton and menuButton.cooldown)
+	end
+end
+
 function TrinketMenu.UpdateWornCooldowns(maybeGlobal)
 	local start, duration, enable = GetInventoryItemCooldown("player", 13)
 	CooldownFrame_Set(TrinketMenu_Trinket0Cooldown, start, duration, enable)
@@ -1268,24 +1271,25 @@ end
 
 -- Combat Queue
 
-function TrinketMenu.EquipTrinketByName(name, slot)
-	if not name then
+-- Item is an item link (equips that exact copy), a name or an id
+function TrinketMenu.EquipTrinketByName(item, slot)
+	if not item then
 		return
 	end
 	if UnitAffectingCombat("player") or TrinketMenu.IsPlayerReallyDead() or (IsRetail and C_PetBattles.IsInBattle() or false) then
 		-- Queue trinket
 		local queue = TrinketMenu.CombatQueue
 		local which = slot - 13 -- 0 or 1
-		if queue[which] == name then
+		if queue[which] == item then
 			queue[which] = nil
-		elseif queue[1 - which] == name then
+		elseif queue[1 - which] == item then
 			queue[1 - which] = nil
-			queue[which] = name
+			queue[which] = item
 		else
-			queue[which] = name
+			queue[which] = item
 		end
 	elseif not CursorHasItem() and not SpellIsTargeting() then
-		local _, itemBag, itemSlot = TrinketMenu.FindItem(name)
+		local _, itemBag, itemSlot = TrinketMenu.FindItem(item)
 		if itemBag and itemSlot then
 			local itemInfo = TrinketMenu.GetContainerItemInfo(itemBag, itemSlot)
 			if itemInfo and not itemInfo.isLocked and not IsInventoryItemLocked(slot) then

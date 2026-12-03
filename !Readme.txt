@@ -5,6 +5,7 @@ This is a mod to make swapping trinkets easier. It will display your two equippe
 __ What's New in 12.1.7 __
 - Updated for Retail 12.1.7, Classic 5.5.4, Anniversary 2.5.6, Classic Era 1.15.9 and Forever 1.60.1
 - Added Forever client support (by Road-block)
+- Added ClassicCooldownCount (CCC) cooldown numbers option
 - Fixed TrinketMenu not showing on login until toggled (all clients)
 - Added localization: deDE, esES/esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW
 - Missing translations now fall back to the key name instead of erroring
@@ -129,6 +130,7 @@ __ Optional Slash Commands __
 
 /trinket or /trinketmenu : toggle the window
 /trinket reset : reset window
+/trinket resetpos : move the window to the middle of the screen
 /trinket opt : summons options window
 /trinket lock|unlock : toggles window lock
 /trinket scale main|menu n : scales windows to exact scale

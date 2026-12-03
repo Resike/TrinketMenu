@@ -2,23 +2,15 @@ local _, addonTable = ...
 
 addonTable.Compat = CreateFrame("Frame")
 
-local MouseIsOver = function(region)
-	-- No-op fallback
-end
-
-if _G.MouseIsOver then
-	MouseIsOver = _G.MouseIsOver
-end
-
-if addonTable.Compat.IsMouseOver then
-	MouseIsOver = function(region)
-		if region then
-			if region.IsForbidden and region:IsForbidden() then
-				return
-			elseif region.IsMouseOver then
-				return region:IsMouseOver()
-			end
-		end
+-- Prefers the region's own IsMouseOver, falls back to the global MouseIsOver where it is missing
+local function MouseIsOver(region)
+	if not region or (region.IsForbidden and region:IsForbidden()) then
+		return
+	end
+	if region.IsMouseOver then
+		return region:IsMouseOver()
+	elseif _G.MouseIsOver then
+		return _G.MouseIsOver(region)
 	end
 end
 

@@ -17,6 +17,7 @@ TrinketMenu.CheckOptInfo = {
 	{"CooldownCount", "OFF", L["Opt_CooldownCount"], L["Opt_CooldownCount_TT"]},
 	{"CooldownCountBlizzard", "ON", L["Opt_CooldownCountBlizzard"], L["Opt_CooldownCountBlizzard_TT"]},
 	{"CooldownCountOmniCC", "ON", L["Opt_CooldownCountOmniCC"], L["Opt_CooldownCountOmniCC_TT"]},
+	{"CooldownCountCCC", "ON", L["Opt_CooldownCountCCC"], L["Opt_CooldownCountCCC_TT"]},
 	{"TooltipFollow", "OFF", L["Opt_TooltipFollow"], L["Opt_TooltipFollow_TT"], "ShowTooltips"},
 	{"KeepOpen", "OFF", L["Opt_KeepOpen"], L["Opt_KeepOpen_TT"]},
 	{"KeepDocked", "ON", L["Opt_KeepDocked"], L["Opt_KeepDocked_TT"]},
@@ -73,12 +74,12 @@ function TrinketMenu.InitOptions()
 	if TrinketMenu.QueueInit then
 		TrinketMenu.QueueInit()
 		TrinketMenu_Tab1:Show()
-		TrinketMenu_OptFrame:SetHeight(356)
+		TrinketMenu_OptFrame:SetHeight(376)
 		TrinketMenu_SubOptFrame:SetPoint("TOPLEFT", TrinketMenu_OptFrame, "TOPLEFT", 8, -50)
 	else
 		TrinketMenu_OptStopOnSwap:Hide() -- Remove StopOnSwap option if queue not loaded
 		TrinketMenu_Tab1:Hide() -- Hide options tab if it's only tab
-		TrinketMenu_OptFrame:SetHeight(300)
+		TrinketMenu_OptFrame:SetHeight(320)
 		TrinketMenu_SubOptFrame:SetPoint("TOPLEFT", TrinketMenu_OptFrame, "TOPLEFT", 8, -24)
 	end
 	TrinketMenu_OptColumnsSlider:SetValue(TrinketMenuOptions.Columns)
@@ -277,56 +278,11 @@ function TrinketMenu.CheckButton_OnClick(self)
 		elseif not TrinketMenu_OptNotify:GetChecked() and not TrinketMenu_OptNotifyThirty:GetChecked() then
 			TrinketMenu.StopTimer("CooldownUpdate")
 		end
-	elseif self == TrinketMenu_OptCooldownCountBlizzard then
-		if TrinketMenu_Trinket0 and TrinketMenu_Trinket0.cooldown then
-			if TrinketMenuOptions.CooldownCountBlizzard == "ON" then
-				TrinketMenu_Trinket0.cooldown:SetHideCountdownNumbers(false)
-			else
-				TrinketMenu_Trinket0.cooldown:SetHideCountdownNumbers(true)
-			end
-		end
-		if TrinketMenu_Trinket1 and TrinketMenu_Trinket1.cooldown then
-			if TrinketMenuOptions.CooldownCountBlizzard == "ON" then
-				TrinketMenu_Trinket1.cooldown:SetHideCountdownNumbers(false)
-			else
-				TrinketMenu_Trinket1.cooldown:SetHideCountdownNumbers(true)
-			end
-		end
-		for i = 1, TrinketMenu.MaxTrinkets do
-			local menuButton = _G["TrinketMenu_Menu"..i]
-			if menuButton and menuButton.cooldown then
-				if TrinketMenuOptions.CooldownCountBlizzard == "ON" then
-					menuButton.cooldown:SetHideCountdownNumbers(false)
-				else
-					menuButton.cooldown:SetHideCountdownNumbers(true)
-				end
-			end
-		end
-	elseif self == TrinketMenu_OptCooldownCountOmniCC then
-		if TrinketMenu_Trinket0 and TrinketMenu_Trinket0.cooldown then
-			if TrinketMenuOptions.CooldownCountOmniCC == "ON" then
-				TrinketMenu_Trinket0.cooldown.noCooldownCount = false
-			else
-				TrinketMenu_Trinket0.cooldown.noCooldownCount = true
-			end
-		end
-		if TrinketMenu_Trinket1 and TrinketMenu_Trinket1.cooldown then
-			if TrinketMenuOptions.CooldownCountOmniCC == "ON" then
-				TrinketMenu_Trinket1.cooldown.noCooldownCount = false
-			else
-				TrinketMenu_Trinket1.cooldown.noCooldownCount = true
-			end
-		end
-		for i = 1, TrinketMenu.MaxTrinkets do
-			local menuButton = _G["TrinketMenu_Menu"..i]
-			if menuButton and menuButton.cooldown then
-				if TrinketMenuOptions.CooldownCountOmniCC == "ON" then
-					menuButton.cooldown.noCooldownCount = false
-				else
-					menuButton.cooldown.noCooldownCount = true
-				end
-			end
-		end
+	elseif self == TrinketMenu_OptCooldownCountBlizzard or self == TrinketMenu_OptCooldownCountOmniCC or self == TrinketMenu_OptCooldownCountCCC then
+		TrinketMenu.ReflectCooldownCounts()
+		-- Set the cooldowns again so cooldown text addons pick up the change on running cooldowns
+		TrinketMenu.UpdateWornCooldowns()
+		TrinketMenu.UpdateMenuCooldowns()
 	elseif self == TrinketMenu_OptLocked then
 		TrinketMenu.DockWindows()
 		TrinketMenu.ReflectLock()
