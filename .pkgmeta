@@ -3,4 +3,5 @@ package-as: TrinketMenu
 enable-nolib-creation: no
 
 ignore:
+    - .vscode
     - .wowluarc.json

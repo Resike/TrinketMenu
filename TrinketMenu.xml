@@ -218,10 +218,10 @@
 				TrinketMenu.OnEvent(self, event, ...)
 			</OnEvent>
 			<OnMouseDown>
-				TrinketMenu.MainFrame_OnMouseDown(self)
+				TrinketMenu.MainFrame_OnMouseDown(self, button)
 			</OnMouseDown>
 			<OnMouseUp>
-				TrinketMenu.MainFrame_OnMouseUp(self)
+				TrinketMenu.MainFrame_OnMouseUp(self, button)
 			</OnMouseUp>
 			<OnShow>
 				TrinketMenu.OnShow()

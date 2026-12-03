@@ -1,4 +1,4 @@
--- TrinketMenuOpt.lua : Options and sort window for TrinketMenu
+-- TrinketMenuOptions.lua : Options and sort window for TrinketMenu
 
 local _G = _G
 local math = math
@@ -9,7 +9,7 @@ local L = TrinketMenu.L
 
 local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
-local IsModernUI = IsRetail or IsForever -- Clients using the modern UI art and sizes
+local IsModernUI = IsRetail or IsForever
 
 TrinketMenu.CheckOptInfo = {
 	{"ShowIcon", "ON", L["Opt_ShowIcon"], L["Opt_ShowIcon_TT"]},
@@ -67,7 +67,7 @@ function TrinketMenu.InitOptions()
 	TrinketMenu.Tab_OnClick(1)
 	table.insert(UISpecialFrames, "TrinketMenu_OptFrame")
 	TrinketMenu_Tab1:SetText(L["TabOptions"])
-	TrinketMenu_Title:SetText(L["Title"].." "..TrinketMenu_Version)
+	TrinketMenu_Title:SetText(L["Title"].." "..TrinketMenu.Version)
 	TrinketMenu_OptFrame:SetBackdropBorderColor(.3, .3, .3, 1)
 	TrinketMenu_SubOptFrame:SetBackdropBorderColor(.3, .3, .3, 1)
 	if TrinketMenu.QueueInit then
@@ -93,6 +93,9 @@ function TrinketMenu.InitOptions()
 end
 
 function TrinketMenu.ToggleFrame(frame)
+	if InCombatLockdown() and frame:IsProtected() then
+		return
+	end
 	if frame:IsVisible() then
 		frame:Hide()
 	else
@@ -148,13 +151,16 @@ function TrinketMenu.MinimapButton_OnClick(button)
 		TrinketMenuOptions.Locked = TrinketMenuOptions.Locked == "ON" and "OFF" or "ON"
 		TrinketMenu.ReflectLock()
 	elseif IsAltKeyDown() and TrinketMenu.QueueInit then
-		if button == "LeftButton" then
-			TrinketMenuQueue.Enabled[0] = not TrinketMenuQueue.Enabled[0] and true or nil
-		elseif button == "RightButton" then
-			TrinketMenuQueue.Enabled[1] = not TrinketMenuQueue.Enabled[1] and true or nil
+		local which = button == "RightButton" and 1 or 0
+		if TrinketMenuQueue.Enabled[which] then
+			TrinketMenuQueue.Enabled[which] = nil
+			TrinketMenu.CombatQueue[which] = nil
+		else
+			TrinketMenuQueue.Enabled[which] = true
 		end
 		TrinketMenu.ReflectQueueEnabled()
 		TrinketMenu.UpdateCombatQueue()
+		TrinketMenu.PeriodicQueueCheck()
 	else
 		if button == "LeftButton" and TrinketMenuOptions.DisableToggle == "OFF" then
 			TrinketMenu.ToggleFrame(TrinketMenu_MainFrame)

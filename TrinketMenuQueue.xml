@@ -53,7 +53,7 @@
 		</Size>
 		<Scripts>
 			<OnLoad>
-				self:SetFrameLevel(getglobal("TrinketMenu_Tab"..self:GetID()):GetFrameLevel()+2)
+				self:SetFrameLevel(_G["TrinketMenu_Tab"..self:GetID()]:GetFrameLevel()+2)
 			</OnLoad>
 			<OnEnter>
 				TrinketMenu.OnTooltip(self)
@@ -112,12 +112,12 @@
 		</Layers>
 		<Scripts>
 			<OnEnter>
-				getglobal(self:GetName().."Highlight"):Show()
+				_G[self:GetName().."Highlight"]:Show()
 				TrinketMenu.SortTooltip(self)
 			</OnEnter>
 			<OnLeave>
 				if not self.lockedHighlight then
-					getglobal(self:GetName().."Highlight"):Hide()
+					_G[self:GetName().."Highlight"]:Hide()
 				end
 				GameTooltip:Hide()
 			</OnLeave>

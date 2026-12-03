@@ -4,7 +4,6 @@
 	"globals": {
 		"write": [
 			"TrinketMenu",
-			"TrinketMenu_Version",
 			"TRINKETMENU_*"
 		],
 		"read": [

@@ -35,7 +35,7 @@ Localization\Localization-zhCN.lua
 Localization\Localization-zhTW.lua
 TrinketMenu.lua
 TrinketMenu.xml
-TrinketMenuOpt.lua
-TrinketMenuOpt.xml
+TrinketMenuOptions.lua
+TrinketMenuOptions.xml
 TrinketMenuQueue.lua
 TrinketMenuQueue.xml

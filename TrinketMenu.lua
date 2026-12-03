@@ -14,14 +14,19 @@ local ipairs = ipairs
 local table = table
 local select = select
 local format = string.format
-local Masque = LibStub("Masque", true)
+
 local L = TrinketMenu.L
+
+local Masque = LibStub("Masque", true)
 
 local IsClassic = WOW_PROJECT_ID >= WOW_PROJECT_CLASSIC
 local IsVanillaClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
-local IsModernUI = IsRetail or IsForever -- Clients using the modern UI art and sizes
+local IsModernUI = IsRetail or IsForever
+
+-- Returns itemID, itemType, itemSubType, itemEquipLoc, icon without needing the item to be cached
+TrinketMenu.GetItemInfoInstant = C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant
 
 -- Ids required to support engineering bags
 TrinketMenu.BAG = 0 -- 13th return of GetItemInfo on a normal bag
@@ -78,11 +83,11 @@ end
 
 -- Misc Variables
 
-TrinketMenu_Version = (C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata)("TrinketMenu", "Version")
+TrinketMenu.Version = (C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata)("TrinketMenu", "Version")
 BINDING_HEADER_TRINKETMENU = L["BindingHeader"]
-setglobal("BINDING_NAME_CLICK TrinketMenu_Trinket0:LeftButton", L["BindingTopTrinket"])
-setglobal("BINDING_NAME_CLICK TrinketMenu_Trinket1:LeftButton", L["BindingBottomTrinket"])
-setglobal("BINDING_NAME_Toggle TrinketMenu", L["BindingToggle"])
+_G["BINDING_NAME_CLICK TrinketMenu_Trinket0:LeftButton"] = L["BindingTopTrinket"]
+_G["BINDING_NAME_CLICK TrinketMenu_Trinket1:LeftButton"] = L["BindingBottomTrinket"]
+_G["BINDING_NAME_Toggle TrinketMenu"] = L["BindingToggle"]
 
 TrinketMenu.MaxTrinkets = 30 -- Add more to TrinketMenu_MenuFrame if this changes
 TrinketMenu.BaggedTrinkets = { } -- Indexed by number, 1-30 of trinkets in the menu
@@ -197,8 +202,10 @@ if C_Container then
 		return C_Container.PickupContainerItem(bagID, slotIndex)
 	end
 	function TrinketMenu.GetItemCooldown(itemID)
-
 		return C_Container.GetItemCooldown(itemID)
+	end
+	function TrinketMenu.ContainerIDToInventoryID(bagID)
+		return C_Container.ContainerIDToInventoryID(bagID)
 	end
 else
 	function TrinketMenu.GetContainerNumSlots(bagID)
@@ -234,6 +241,9 @@ else
 	function TrinketMenu.GetItemCooldown(itemID)
 		return _G.GetItemCooldown(itemID)
 	end
+	function TrinketMenu.ContainerIDToInventoryID(bagID)
+		return _G.ContainerIDToInventoryID(bagID)
+	end
 end
 
 -- Scan inventory and build MenuFrame
@@ -249,7 +259,7 @@ function TrinketMenu.BuildMenu()
 			itemLink = TrinketMenu.GetContainerItemLink(i, j)
 			if itemLink then
 				_, _, itemID, itemName = string.find(itemLink, "item:(%d+).+%[(.+)%]")
-				_, _, _, _, _, _, _, _, equipSlot, itemTexture = C_Item.GetItemInfo(itemID or "")
+				_, _, _, equipSlot, itemTexture = TrinketMenu.GetItemInfoInstant(itemID or itemLink)
 				if equipSlot == "INVTYPE_TRINKET" and (IsAltKeyDown() or not TrinketMenuPerOptions.Hidden[itemID]) then
 					if not TrinketMenu.BaggedTrinkets[trinketIndex] then
 						TrinketMenu.BaggedTrinkets[trinketIndex] = { }
@@ -337,7 +347,7 @@ function TrinketMenu.BuildMenu()
 end
 
 function TrinketMenu.Initialize()
-	if TrinketMenu._init then
+	if TrinketMenu.Initialized then
 		return
 	end
 	local options = TrinketMenuOptions
@@ -471,7 +481,7 @@ function TrinketMenu.Initialize()
 	for i = 1, TrinketMenu.MaxTrinkets do
 		_G["TrinketMenu_Menu"..i]:SetFrameLevel(2)
 	end
-	TrinketMenu._init = true
+	TrinketMenu.Initialized = true
 end
 
 function TrinketMenu.ReflectMenuOnRight()
@@ -496,33 +506,64 @@ function TrinketMenu.ItemInfo(slot)
 	local name, equipLoc, texture
 	if link then
 		local _, _, id = string.find(link, "item:(%d+)")
-		name, _, _, _, _, _, _, _, equipLoc, texture = C_Item.GetItemInfo(id)
+		name, _, _, _, _, _, _, _, equipLoc = C_Item.GetItemInfo(id)
+		-- GetItemInfo returns nil until the item is cached (common right after login), the inventory texture is always available
+		texture = GetInventoryItemTexture("player", slot)
 	else
 		_, texture = GetInventorySlotInfo("Trinket"..(slot - 13).."Slot")
 	end
 	return texture, name, equipLoc
 end
 
+local GetDetailedItemLevelInfo = C_Item and C_Item.GetDetailedItemLevelInfo or GetDetailedItemLevelInfo
+
+-- Returns inventory slot or nil, bag, slot of an item given by link, name or id
+-- A link finds that exact copy, a name or id finds the highest item level copy in the bags
 function TrinketMenu.FindItem(item, includeInventory)
+	if type(item) == "string" and string.find(item, "|Hitem:") then
+		if includeInventory then
+			for i = 13, 14 do
+				if GetInventoryItemLink("player", i) == item then
+					return i
+				end
+			end
+		end
+		for i = 0, 4 do
+			for j = 1, TrinketMenu.GetContainerNumSlots(i) do
+				if TrinketMenu.GetContainerItemLink(i, j) == item then
+					return nil, i, j
+				end
+			end
+		end
+		-- The exact copy is gone or its link changed, fall back to any copy of the same item
+		item = strmatch(item, "item:(%d+)")
+		if not item then
+			return
+		end
+	end
+	item = tostring(item)
 	if includeInventory then
 		for i = 13, 14 do
-			local itemLink = GetInventoryItemLink("player", i) or ""
-			local inventoryItemID = strmatch(itemLink, "item:(%d+)")
-			local itemName = C_Item.GetItemInfo(itemLink)
-			if item == itemName or item == inventoryItemID then
+			local itemLink = GetInventoryItemLink("player", i)
+			if itemLink and (item == strmatch(itemLink, "item:(%d+)") or item == C_Item.GetItemInfo(itemLink)) then
 				return i
 			end
 		end
 	end
+	local bestBag, bestSlot, bestLevel
 	for i = 0, 4 do
 		for j = 1, TrinketMenu.GetContainerNumSlots(i) do
-			local containerItemLink = TrinketMenu.GetContainerItemLink(i, j) or ""
-			local containerItemID = strmatch(containerItemLink, "item:(%d+)")
-			local containerItemName = C_Item.GetItemInfo(containerItemLink)
-			if item == containerItemName or item == containerItemID then
-				return nil, i, j
+			local containerItemLink = TrinketMenu.GetContainerItemLink(i, j)
+			if containerItemLink and (item == strmatch(containerItemLink, "item:(%d+)") or item == C_Item.GetItemInfo(containerItemLink)) then
+				local level = GetDetailedItemLevelInfo and GetDetailedItemLevelInfo(containerItemLink) or 0
+				if not bestLevel or level > bestLevel then
+					bestBag, bestSlot, bestLevel = i, j, level
+				end
 			end
 		end
+	end
+	if bestBag then
+		return nil, bestBag, bestSlot
 	end
 end
 
@@ -541,6 +582,10 @@ function TrinketMenu.OnLoad(self)
 end
 
 function TrinketMenu.OnEvent(self, event, ...)
+	if event == "PLAYER_REGEN_ENABLED" and not TrinketMenu.Initialized then
+		-- Setup was deferred because of combat lockdown
+		TrinketMenu.Initialize()
+	end
 	if event == "UNIT_INVENTORY_CHANGED" then
 		local unitID = ...
 		if unitID == "player" then
@@ -589,7 +634,10 @@ function TrinketMenu.OnEvent(self, event, ...)
 			TrinketMenu.LoadDefaults()
 		end
 	elseif event == "PLAYER_ENTERING_WORLD" then
-		TrinketMenu.Initialize()
+		-- Secure attributes can't be set in combat (/reload while fighting), PLAYER_REGEN_ENABLED finishes setup
+		if not InCombatLockdown() then
+			TrinketMenu.Initialize()
+		end
 	elseif event == "PLAYER_LOGIN" then
 		self:RegisterEvent("PLAYER_REGEN_ENABLED")
 		self:RegisterEvent("PLAYER_REGEN_DISABLED")
@@ -618,6 +666,10 @@ function TrinketMenu.UpdateWornTrinkets()
 	TrinketMenu.UpdateWornCooldowns()
 	if TrinketMenu_MenuFrame:IsVisible() then
 		TrinketMenu.BuildMenu()
+	end
+	-- Show the window once trinkets are available if it was skipped at login (no trinket data yet)
+	if TrinketMenu.Initialized and TrinketMenuPerOptions.Visible == "ON" and not TrinketMenu_MainFrame:IsShown() and not InCombatLockdown() and (GetInventoryItemLink("player", 13) or GetInventoryItemLink("player", 14)) then
+		TrinketMenu_MainFrame:Show()
 	end
 end
 
@@ -667,12 +719,12 @@ function TrinketMenu.SlashHandler(msg)
 		local _, _, menuscale = string.find(msg, "scale menu (.+)")
 		if tonumber(menuscale) then
 			TrinketMenu.FrameToScale = TrinketMenu_MenuFrame
-			TrinketMenu.ScaleFrame(menuscale)
+			TrinketMenu.ScaleFrame(tonumber(menuscale))
 		end
 		local _, _, mainscale = string.find(msg, "scale main (.+)")
 		if tonumber(mainscale) then
 			TrinketMenu.FrameToScale = TrinketMenu_MainFrame
-			TrinketMenu.ScaleFrame(mainscale)
+			TrinketMenu.ScaleFrame(tonumber(mainscale))
 		end
 		if not tonumber(menuscale) and not tonumber(mainscale) then
 			DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00TrinketMenu scale:")
@@ -684,6 +736,8 @@ function TrinketMenu.SlashHandler(msg)
 		TrinketMenu.FrameToScale = nil
 		TrinketMenuPerOptions.MainScale = TrinketMenu_MainFrame:GetScale()
 		TrinketMenuPerOptions.MenuScale = TrinketMenu_MenuFrame:GetScale()
+		TrinketMenu_OptMainScaleSlider:SetValue(TrinketMenuPerOptions.MainScale)
+		TrinketMenu_OptMenuScaleSlider:SetValue(TrinketMenuPerOptions.MenuScale)
 	elseif string.find(msg, "load") then
 		DEFAULT_CHAT_FRAME:AddMessage("|cFFFFFF00TrinketMenu load:")
 		DEFAULT_CHAT_FRAME:AddMessage("/trinket load (top|bottom) profilename\nie: /trinket load bottom PvP")
@@ -715,12 +769,11 @@ end
 
 -- Window Movement
 
-function TrinketMenu.MainFrame_OnMouseUp(self)
+function TrinketMenu.MainFrame_OnMouseUp(self, button)
 	if InCombatLockdown() then
 		return
 	end
-	local arg1 = GetMouseButtonClicked()
-	if arg1 == "LeftButton" then
+	if button == "LeftButton" then
 		self:StopMovingOrSizing()
 		TrinketMenuPerOptions.XPos = TrinketMenu_MainFrame:GetLeft()
 		TrinketMenuPerOptions.YPos = TrinketMenu_MainFrame:GetTop()
@@ -734,11 +787,11 @@ function TrinketMenu.MainFrame_OnMouseUp(self)
 	end
 end
 
-function TrinketMenu.MainFrame_OnMouseDown(self)
+function TrinketMenu.MainFrame_OnMouseDown(self, button)
 	if InCombatLockdown() then
 		return
 	end
-	if GetMouseButtonClicked() == "LeftButton" and TrinketMenuOptions.Locked == "OFF" then
+	if button == "LeftButton" and TrinketMenuOptions.Locked == "OFF" then
 		self:StartMoving()
 	end
 end
@@ -866,12 +919,14 @@ function TrinketMenu.MenuTrinket_OnClick(self, button, down)
 		local slot = (button == "LeftButton") and 13 or 14
 		if TrinketMenu.QueueInit then
 			local _, _, canCooldown = TrinketMenu.GetContainerItemCooldown(TrinketMenu.BaggedTrinkets[self:GetID()].bag, TrinketMenu.BaggedTrinkets[self:GetID()].slot)
-			if canCooldown == 0 or TrinketMenuOptions.StopOnSwap == "ON" then -- If incoming trinket can't go on cooldown
+			if canCooldown == 0 or canCooldown == false or TrinketMenuOptions.StopOnSwap == "ON" then -- If incoming trinket can't go on cooldown
 				TrinketMenuQueue.Enabled[slot - 13] = nil -- Turn off autoqueue
 				TrinketMenu.ReflectQueueEnabled()
 			end
 		end
-		TrinketMenu.EquipTrinketByName(TrinketMenu.BaggedTrinkets[self:GetID()].name, slot)
+		-- Equip the exact copy that was clicked, not just any trinket with the same name
+		local trinket = TrinketMenu.BaggedTrinkets[self:GetID()]
+		TrinketMenu.EquipTrinketByName(TrinketMenu.GetContainerItemLink(trinket.bag, trinket.slot) or trinket.name, slot)
 		if not IsShiftKeyDown() and TrinketMenuOptions.KeepOpen == "OFF" then
 			TrinketMenu_MenuFrame:Hide()
 		end
@@ -1077,7 +1132,8 @@ function TrinketMenu.TooltipUpdate()
 		end
 		TrinketMenu.ShrinkTooltip(TrinketMenu.TooltipOwner) -- If TinyTooltips on, shrink it
 		if TrinketMenu.TooltipType == "INVENTORY" and TrinketMenu.TooltipBag then
-			GameTooltip:AddLine("Queued: "..TrinketMenu.TooltipBag)
+			-- Combat queue entries are item links, show just the name
+			GameTooltip:AddLine("Queued: "..(strmatch(TrinketMenu.TooltipBag, "%[(.-)%]") or TrinketMenu.TooltipBag))
 		end
 		GameTooltip:Show()
 		if cooldown == 0 then
@@ -1172,7 +1228,7 @@ function TrinketMenu.FindSpace(engineering)
 		if i == 0 then
 			bagType = TrinketMenu.BAG -- Backpack is always a normal bag
 		else
-			local bagLink = GetInventoryItemLink("player", C_Container.ContainerIDToInventoryID(i))
+			local bagLink = GetInventoryItemLink("player", TrinketMenu.ContainerIDToInventoryID(i))
 			bagType = bagLink and (select(13, C_Item.GetItemInfo(bagLink)))
 		end
 		if (engineering and bagType == TrinketMenu.ENGINEERING_BAG) or (not engineering and bagType == TrinketMenu.BAG) then
@@ -1211,7 +1267,7 @@ function TrinketMenu.EquipTrinketByName(name, slot)
 				-- Neither container item nor inventory item locked, perform swap
 				local directSwap = true -- Assume a direct swap will happen
 				if itemBag > 0 then
-					local bagLink = GetInventoryItemLink("player", C_Container.ContainerIDToInventoryID(itemBag))
+					local bagLink = GetInventoryItemLink("player", TrinketMenu.ContainerIDToInventoryID(itemBag))
 					if bagLink and (select(13, C_Item.GetItemInfo(bagLink))) == TrinketMenu.ENGINEERING_BAG then
 						-- Incoming trinket is in an engineering bag
 						if not TrinketMenu.IsEngineered(slot) then
@@ -1302,7 +1358,10 @@ function TrinketMenu.CooldownUpdate()
 	local toRemove
 	for i in pairs(TrinketMenuPerOptions.ItemsUsed) do
 		start, duration = TrinketMenu.GetItemCooldown(i)
-		if start and TrinketMenuPerOptions.ItemsUsed[i] < 3 then
+		if not start then
+			toRemove = toRemove or {}
+			toRemove[#toRemove + 1] = i
+		elseif TrinketMenuPerOptions.ItemsUsed[i] < 3 then
 			TrinketMenuPerOptions.ItemsUsed[i] = TrinketMenuPerOptions.ItemsUsed[i] + 1 -- Count for 3 seconds before seeing if this is a real cooldown
 		elseif start then
 			if start > 0 then
@@ -1379,7 +1438,7 @@ function TrinketMenu.WriteCooldown(where, start, duration)
 	local cooldown = duration - (GetTime() - start)
 	if start == 0 or TrinketMenuOptions.CooldownCount == "OFF" then
 		where:SetText("")
-	elseif cooldown < 3 and where:GetText() == "" then
+	elseif cooldown < 3 and (where:GetText() or "") == "" then
 		-- This is a global cooldown. don't display it. not accurate but at least not annoying
 	else
 		where:SetText((cooldown < 60 and math.floor(cooldown + .5).." s") or (cooldown < 3600 and math.ceil(cooldown / 60).." m") or math.ceil(cooldown / 3600).." h")

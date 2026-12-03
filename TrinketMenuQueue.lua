@@ -29,10 +29,10 @@ function TrinketMenu.QueueInit()
 	TrinketMenu_SubQueueFrame:SetBackdropBorderColor(.3, .3, .3, 1)
 	TrinketMenu_ProfilesFrame:SetBackdropBorderColor(.3, .3, .3, 1)
 	TrinketMenu_ProfilesListFrame:SetBackdropBorderColor(.3, .3, .3, 1)
-	TrinketMenu_SortPriorityText:SetText(L["Priority"])
-	TrinketMenu_SortPriorityText:SetTextColor(.95, .95, .95)
-	TrinketMenu_SortKeepEquippedText:SetText(L["PauseQueue"])
-	TrinketMenu_SortKeepEquippedText:SetTextColor(.95, .95, .95)
+	_G["TrinketMenu_SortPriorityText"]:SetText(L["Priority"])
+	_G["TrinketMenu_SortPriorityText"]:SetTextColor(.95, .95, .95)
+	_G["TrinketMenu_SortKeepEquippedText"]:SetText(L["PauseQueue"])
+	_G["TrinketMenu_SortKeepEquippedText"]:SetTextColor(.95, .95, .95)
 	TrinketMenu_SortListFrame:SetBackdropBorderColor(.3, .3, .3, 1)
 	TrinketMenu_Tab2:SetText(L["TabBottom"])
 	TrinketMenu_Tab3:SetText(L["TabTop"])
@@ -60,7 +60,7 @@ function TrinketMenu.OpenSort(which)
 	TrinketMenu.CurrentlySorting = which
 	TrinketMenu.PopulateSort(which)
 	TrinketMenu.SortSelected = 0
-	TrinketMenu_SortScrollScrollBar:SetValue(0)
+	_G["TrinketMenu_SortScrollScrollBar"]:SetValue(0)
 	TrinketMenu.SortValidate()
 	TrinketMenu.SortScrollFrameUpdate()
 end
@@ -80,6 +80,10 @@ function TrinketMenu.GetNameByID(id)
 		return L["StopQueueSentinel"], "Interface\\Buttons\\UI-GroupLoot-Pass-Up", 1
 	else
 		local name, _, quality, _, _, _, _, _, _, texture = C_Item.GetItemInfo(id or "")
+		if not texture and id then
+			-- Not cached yet, the icon is available instantly
+			texture = select(5, TrinketMenu.GetItemInfoInstant(id))
+		end
 		return name, texture, quality
 	end
 end
@@ -113,9 +117,11 @@ function TrinketMenu.PopulateSort(which)
 	for i = 0, 4 do
 		for j = 1, TrinketMenu.GetContainerNumSlots(i) do
 			id = TrinketMenu.GetID(i, j)
-			_, _, _, _, _, _, _, _, equipLoc = C_Item.GetItemInfo(id or "")
-			if equipLoc == "INVTYPE_TRINKET" then
-				TrinketMenu.AddToSort(which, id)
+			if id ~= 0 then
+				_, _, _, equipLoc = TrinketMenu.GetItemInfoInstant(id)
+				if equipLoc == "INVTYPE_TRINKET" then
+					TrinketMenu.AddToSort(which, id)
+				end
 			end
 		end
 	end
@@ -182,8 +188,9 @@ end
 -- Shows tooltip for items in the sort list
 function TrinketMenu.SortTooltip(self)
 	local idx = FauxScrollFrame_GetOffset(TrinketMenu_SortScroll) + self:GetID()
-	local _, itemLink = C_Item.GetItemInfo(TrinketMenuQueue.Sort[TrinketMenu.CurrentlySorting][idx] or "")
-	itemLink = string.match(itemLink or "", "item:[%d:]+")
+	local id = TrinketMenuQueue.Sort[TrinketMenu.CurrentlySorting][idx]
+	-- A bare item string works even when the item is not cached yet
+	local itemLink = id and id ~= 0 and "item:"..id
 	if itemLink and TrinketMenuOptions.ShowTooltips == "ON" then
 		TrinketMenu.AnchorTooltip(self)
 		GameTooltip:SetHyperlink(itemLink)
@@ -243,7 +250,7 @@ function TrinketMenu.SortValidate()
 	TrinketMenu_SortPriority:SetChecked(stats and stats.priority)
 	TrinketMenu_SortKeepEquipped:SetChecked(stats and stats.keep)
 	if not IsShiftKeyDown() and selected > 0 then -- Keep selected visible on list, moving thumb as needed, unless shift is down
-		local parent = TrinketMenu_SortScrollScrollBar
+		local parent = _G["TrinketMenu_SortScrollScrollBar"]
 		local offset
 		if selected <= idx then
 			offset = (selected == 1) and 0 or (parent:GetValue() - (parent:GetHeight() / 2))
@@ -390,7 +397,6 @@ function TrinketMenu.ProcessAutoQueue(which)
 	end
 	icon:SetDesaturated(false) -- Normal queue operation, reflect that in queue inset
 	icon:SetVertexColor(1, 1, 1)
-	local name
 	local ready = TrinketMenu.TrinketNearReady(id)
 	if ready and TrinketMenu.CombatQueue[which] then
 		TrinketMenu.CombatQueue[which] = nil
@@ -414,9 +420,10 @@ function TrinketMenu.ProcessAutoQueue(which)
 					if C_Item.GetItemCount(list[i]) > 0 and not C_Item.IsEquippedItem(list[i]) then
 						local _, bag, slot = TrinketMenu.FindItem(list[i])
 						if bag and slot then
-							name = C_Item.GetItemInfo(list[i])
-							if TrinketMenu.CombatQueue[which] ~= name then
-								TrinketMenu.EquipTrinketByName(name, 13 + which)
+							-- FindItem picks the highest item level copy, equip that exact copy by link
+							local link = TrinketMenu.GetContainerItemLink(bag, slot)
+							if link and TrinketMenu.CombatQueue[which] ~= link then
+								TrinketMenu.EquipTrinketByName(link, 13 + which)
 							end
 							break
 						end
@@ -441,7 +448,8 @@ end
 -- (a "stop the queue" is assumed at the end of the list)
 function TrinketMenu.SetQueue(which, ...)
 	local errorstub = "|cFFBBBBBBTrinketMenu:|cFFFFFFFF "
-	if not which or not tonumber(which) or which < 0 or which > 1 then
+	which = tonumber(which)
+	if not which or (which ~= 0 and which ~= 1) then
 		DEFAULT_CHAT_FRAME:AddMessage(errorstub.."First parameter must be 0 for top trinket or 1 for bottom.")
 		return
 	end
@@ -495,7 +503,8 @@ end
 
 -- Returns 1 or nil if queue is enabled, and a table containing an ordered list of the trinkets
 function TrinketMenu.GetQueue(which)
-	if not which or not tonumber(which) or which < 0 or which > 1 then
+	which = tonumber(which)
+	if not which or (which ~= 0 and which ~= 1) then
 		DEFAULT_CHAT_FRAME:AddMessage("|cFFBBBBBBTrinketMenu.GetQueue:|cFFFFFFFF Parameter must be 0 for top trinket or 1 for bottom.")
 		return
 	end
@@ -577,7 +586,7 @@ function TrinketMenu.ProfileScrollFrameUpdate()
 		end
 	end
 	if #list == 0 then
-		TrinketMenu_Profile1Name:SetText(L["NoProfiles"])
+		_G["TrinketMenu_Profile1Name"]:SetText(L["NoProfiles"])
 		TrinketMenu_Profile1:Show()
 		TrinketMenu_Profile1:UnlockHighlight()
 	end
