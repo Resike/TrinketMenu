@@ -64,6 +64,7 @@ L["Opt_RedRange_TT"] = "Nicht in Reichweite befindliche Gegenstände rot einfär
 L["ColumnsSlider"] = "%d Gegenstände"
 L["MainScaleSlider"] = "Hauptmaßstab: %.2f"
 L["MenuScaleSlider"] = "Menümaßstab: %.2f"
+L["OptionsScaleSlider"] = "Optionsmaßstab: %.2f"
 L["TT_LockButton"] = "Fenster sperren"
 L["TT_Trinket0Check"] = "Automatische Warteschlange oben"
 L["TT_Trinket1Check"] = "Automatische Warteschlange unten"

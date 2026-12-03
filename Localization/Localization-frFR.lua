@@ -64,6 +64,7 @@ L["Opt_RedRange_TT"] = "Rougir les bijoux qui sont hors de portée d'une cible v
 L["ColumnsSlider"] = "%d bijoux"
 L["MainScaleSlider"] = "Échelle principale: %.2f"
 L["MenuScaleSlider"] = "Échelle du menu: %.2f"
+L["OptionsScaleSlider"] = "Échelle des options: %.2f"
 L["TT_LockButton"] = "Verrouiller les fenêtres"
 L["TT_Trinket0Check"] = "File auto supérieure"
 L["TT_Trinket1Check"] = "File auto inférieure"

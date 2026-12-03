@@ -73,6 +73,7 @@ function TrinketMenu.LoadDefaults()
 		YPos = 400,						-- Top edge of main window
 		MainScale = 1,					-- Scaling of main window
 		MenuScale = 1,					-- Scaling of menu window
+		OptionsScale = 1,				-- Scaling of options window
 		Visible = "ON",					-- Whether to display the trinkets
 		FirstUse = true,				-- Whether this is the first time this user has used the mod
 		ItemsUsed = { },				-- Table of trinkets used and their cooldown status
@@ -386,6 +387,7 @@ function TrinketMenu.Initialize()
 	options.CooldownCountOmniCC = options.CooldownCountOmniCC or "ON" -- 11.1.6
 	options.CooldownCountCCC = options.CooldownCountCCC or "ON" -- 12.1.7
 	TrinketMenuPerOptions.Alpha = TrinketMenuPerOptions.Alpha or 1 -- 3.5
+	TrinketMenuPerOptions.OptionsScale = TrinketMenuPerOptions.OptionsScale or 1 -- 12.1.7
 	TrinketMenuPerOptions.Hidden = TrinketMenuPerOptions.Hidden or { }
 	options.MenuOnRight = options.MenuOnRight or "OFF" -- 3.61
 	if TrinketMenuPerOptions.XPos and TrinketMenuPerOptions.YPos then

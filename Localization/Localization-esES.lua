@@ -64,6 +64,7 @@ L["Opt_RedRange_TT"] = "Marca en rojo los abalorios que están fuera de rango de
 L["ColumnsSlider"] = "%d abalorios"
 L["MainScaleSlider"] = "Escala principal: %.2f"
 L["MenuScaleSlider"] = "Escala del menú: %.2f"
+L["OptionsScaleSlider"] = "Escala de opciones: %.2f"
 L["TT_LockButton"] = "Bloquear ventanas"
 L["TT_Trinket0Check"] = "Cola automática superior"
 L["TT_Trinket1Check"] = "Cola automática inferior"

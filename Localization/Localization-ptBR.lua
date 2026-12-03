@@ -64,6 +64,7 @@ L["Opt_RedRange_TT"] = "Vermelho para Berloques fora de alcance de um alvo váli
 L["ColumnsSlider"] = "%d Berloques"
 L["MainScaleSlider"] = "Escala principal: %.2f"
 L["MenuScaleSlider"] = "Escala do menu: %.2f"
+L["OptionsScaleSlider"] = "Escala das opções: %.2f"
 L["TT_LockButton"] = "Travar janelas"
 L["TT_Trinket0Check"] = "Fila automática superior"
 L["TT_Trinket1Check"] = "Fila automática inferior"

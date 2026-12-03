@@ -314,7 +314,7 @@
 							</Anchor>
 						</Anchors>
 					</CheckButton>
-					<CheckButton name = "TrinketMenu_OptShowHotKeys" inherits = "TrinketMenu_CheckButtonTemplate">
+					<CheckButton name = "TrinketMenu_OptHidePetBattle" inherits = "TrinketMenu_CheckButtonTemplate">
 						<Anchors>
 							<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_OptTinyTooltips" relativePoint = "BOTTOMLEFT">
 								<Offset>
@@ -325,7 +325,7 @@
 					</CheckButton>
 					<CheckButton name = "TrinketMenu_OptStopOnSwap" inherits = "TrinketMenu_CheckButtonTemplate">
 						<Anchors>
-							<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_OptShowHotKeys" relativePoint = "BOTTOMLEFT">
+							<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_OptHidePetBattle" relativePoint = "BOTTOMLEFT">
 								<Offset>
 									<AbsDimension x = "0" y = "4"/>
 								</Offset>
@@ -341,15 +341,6 @@
 							<!--</Anchor>-->
 						<!--</Anchors>-->
 					<!--</CheckButton>-->
-					<CheckButton name = "TrinketMenu_OptHidePetBattle" inherits = "TrinketMenu_CheckButtonTemplate">
-						<Anchors>
-							<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_OptStopOnSwap" relativePoint = "BOTTOMLEFT">
-								<Offset>
-									<AbsDimension x = "0" y = "4"/>
-								</Offset>
-							</Anchor>
-						</Anchors>
-					</CheckButton>
 
 					<CheckButton name = "TrinketMenu_OptKeepDocked" inherits = "TrinketMenu_CheckButtonTemplate">
 						<Anchors>
@@ -387,9 +378,18 @@
 							</Anchor>
 						</Anchors>
 					</CheckButton>
-					<CheckButton name = "TrinketMenu_OptNotify" inherits = "TrinketMenu_CheckButtonTemplate">
+					<CheckButton name = "TrinketMenu_OptShowHotKeys" inherits = "TrinketMenu_CheckButtonTemplate">
 						<Anchors>
 							<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_OptMenuOnRight" relativePoint = "BOTTOMLEFT">
+								<Offset>
+									<AbsDimension x = "0" y = "4"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+					</CheckButton>
+					<CheckButton name = "TrinketMenu_OptNotify" inherits = "TrinketMenu_CheckButtonTemplate">
+						<Anchors>
+							<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_OptShowHotKeys" relativePoint = "BOTTOMLEFT">
 								<Offset>
 									<AbsDimension x = "0" y = "4"/>
 								</Offset>
@@ -558,6 +558,58 @@
 							<OnMouseWheel>
 								TrinketMenu.SliderOnMouseWheel(self, delta)
 							</OnMouseWheel>
+						</Scripts>
+						<ThumbTexture name = "$parentThumb" file = "Interface\Buttons\UI-SliderBar-Button-Horizontal">
+							<Size>
+								<AbsDimension x = "32" y = "32"/>
+							</Size>
+						</ThumbTexture>
+						<Scripts>
+							<OnLoad>
+								self:OnBackdropLoaded()
+							</OnLoad>
+						</Scripts>
+					</Slider>
+					<Slider name = "TrinketMenu_OptOptionsScaleSlider" orientation = "HORIZONTAL" enableMouse = "true" minValue = "0.5" maxValue = "2.0" defaultValue = "1.0" valueStep = "0.01" inherits = "TrinketMenuBackdropTemplate">
+						<Size>
+							<AbsDimension x = "104" y = "17"/>
+						</Size>
+						<Anchors>
+							<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_OptMenuScaleSlider" relativePoint = "BOTTOMLEFT">
+								<Offset>
+									<AbsDimension x = "0" y = "-16"/>
+								</Offset>
+							</Anchor>
+						</Anchors>
+						<HitRectInsets>
+							<AbsInset left = "0" right = "0" top = "-5" bottom = "-5"/>
+						</HitRectInsets>
+						<KeyValues>
+							<KeyValue key="backdropInfo" value="TRINKETMENU_SLIDER_BACKDROP" type="global"/>
+						</KeyValues>
+						<Layers>
+							<Layer level = "ARTWORK">
+								<FontString name = "TrinketMenu_OptOptionsScaleSliderText" inherits = "GameFontHighlightSmall">
+									<Anchors>
+										<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_OptMenuScaleSliderText" relativePoint = "BOTTOMLEFT">
+											<Offset>
+												<AbsDimension x = "0" y = "-22"/>
+											</Offset>
+										</Anchor>
+									</Anchors>
+								</FontString>
+							</Layer>
+						</Layers>
+						<Scripts>
+							<OnValueChanged>
+								TrinketMenu.OptOptionsScaleSlider_OnValueChanged(self, value)
+							</OnValueChanged>
+							<OnMouseWheel>
+								TrinketMenu.SliderOnMouseWheel(self, delta)
+							</OnMouseWheel>
+							<OnMouseUp>
+								TrinketMenu.ReflectOptionsScale()
+							</OnMouseUp>
 						</Scripts>
 						<ThumbTexture name = "$parentThumb" file = "Interface\Buttons\UI-SliderBar-Button-Horizontal">
 							<Size>

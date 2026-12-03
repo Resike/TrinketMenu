@@ -72,6 +72,7 @@ L["Opt_RedRange_TT"] = "Check this to red out worn trinkets that are out of rang
 L["ColumnsSlider"] = "%d trinkets"
 L["MainScaleSlider"] = "Main Scale: %.2f"
 L["MenuScaleSlider"] = "Menu Scale: %.2f"
+L["OptionsScaleSlider"] = "Options Scale: %.2f"
 
 -- Tooltip info labels
 L["TT_LockButton"] = "Lock Windows"

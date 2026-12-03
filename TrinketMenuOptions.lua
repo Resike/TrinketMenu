@@ -88,6 +88,9 @@ function TrinketMenu.InitOptions()
 	TrinketMenu_OptMainScaleSliderText:SetText(format(L["MainScaleSlider"], TrinketMenuPerOptions.MainScale))
 	TrinketMenu_OptMenuScaleSlider:SetValue(TrinketMenuPerOptions.MenuScale)
 	TrinketMenu_OptMenuScaleSliderText:SetText(format(L["MenuScaleSlider"], TrinketMenuPerOptions.MenuScale))
+	TrinketMenu_OptOptionsScaleSlider:SetValue(TrinketMenuPerOptions.OptionsScale)
+	TrinketMenu_OptOptionsScaleSliderText:SetText(format(L["OptionsScaleSlider"], TrinketMenuPerOptions.OptionsScale))
+	TrinketMenu.ReflectOptionsScale()
 	TrinketMenu.ReflectLock()
 	TrinketMenu.ReflectCooldownFont()
 	TrinketMenu.KeyBindingsChanged()
@@ -253,6 +256,29 @@ function TrinketMenu.OptMenuScaleSlider_OnValueChanged(self, value)
 		TrinketMenu_OptMenuScaleSliderText:SetText(format(L["MenuScaleSlider"], TrinketMenuPerOptions.MenuScale))
 		TrinketMenu_MenuFrame:SetScale(TrinketMenuPerOptions.MenuScale)
 	end
+end
+
+function TrinketMenu.OptOptionsScaleSlider_OnValueChanged(self, value)
+	if not self._onsetting then
+		self._onsetting = true
+		self:SetValue(self:GetValue())
+		value = self:GetValue()
+		self._onsetting = false
+	else
+		return
+	end
+	if TrinketMenuPerOptions then
+		TrinketMenuPerOptions.OptionsScale = self:GetValue()
+		TrinketMenu_OptOptionsScaleSliderText:SetText(format(L["OptionsScaleSlider"], TrinketMenuPerOptions.OptionsScale))
+		-- The slider sits in the window it scales, so a drag only applies on mouse up
+		if not (self.IsDraggingThumb and self:IsDraggingThumb()) then
+			TrinketMenu.ReflectOptionsScale()
+		end
+	end
+end
+
+function TrinketMenu.ReflectOptionsScale()
+	TrinketMenu_OptFrame:SetScale(TrinketMenuPerOptions.OptionsScale)
 end
 
 function TrinketMenu.SliderOnMouseWheel(self, delta)

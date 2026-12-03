@@ -64,6 +64,7 @@ L["Opt_RedRange_TT"] = "유효한 대상에게 사거리 밖인 장신구를 빨
 L["ColumnsSlider"] = "%d개 장신구"
 L["MainScaleSlider"] = "주 배율: %.2f"
 L["MenuScaleSlider"] = "메뉴 배율: %.2f"
+L["OptionsScaleSlider"] = "설정 배율: %.2f"
 L["TT_LockButton"] = "창 잠금"
 L["TT_Trinket0Check"] = "상단 장신구 자동 대기열"
 L["TT_Trinket1Check"] = "하단 장신구 자동 대기열"

@@ -64,6 +64,7 @@ L["Opt_RedRange_TT"] = "Подсвечивает красным аксессуа
 L["ColumnsSlider"] = "%d аксессуаров"
 L["MainScaleSlider"] = "Основной масштаб: %.2f"
 L["MenuScaleSlider"] = "Масштаб меню: %.2f"
+L["OptionsScaleSlider"] = "Масштаб настроек: %.2f"
 L["TT_LockButton"] = "Заблокировать окна"
 L["TT_Trinket0Check"] = "Автоочередь верхнего"
 L["TT_Trinket1Check"] = "Автоочередь нижнего"
