@@ -1,6 +1,6 @@
-## Interface: 120005, 50504, 20505, 11509
-## Title: TrinketMenu 12.0.6
-## Version: 12.0.6
+## Interface: 120100, 50504, 20506, 16001, 11509
+## Title: TrinketMenu
+## Version: 12.1.0
 ## Author: Gello, Resike, Icewitts
 ## Notes: A lightweight addon that simplifies trinket management with an easy-to-use interface for quickly swapping and auto-rotating your trinkets.
 ## Notes-deDE: Eine leichte Erweiterung, die die Schmuckverwaltung mit einer benutzerfreundlichen Oberfläche zum schnellen Tauschen und automatischen Rotieren vereinfacht.
@@ -13,12 +13,14 @@
 ## Notes-ruRU: Легкий аддон, упрощающий управление аксессуарами с помощью простого интерфейса для быстрой замены и автоматической ротации.
 ## Notes-zhCN: 一款轻量级插件，通过易于使用的界面简化饰品管理，让您可以快速切换和自动轮换饰品。
 ## Notes-zhTW: 一款輕量級插件，透過易於使用的介面簡化飾品管理，讓您可以快速切換和自動輪換飾品。
+## Category: Equipment
 ## IconTexture: Interface\AddOns\TrinketMenu\Textures\TrinketMenu-Icon-Up
 ## SavedVariables: TrinketMenuOptions
 ## SavedVariablesPerCharacter: TrinketMenuPerOptions, TrinketMenuQueue
 
 Libs\LibStub\LibStub.lua
 
+Compat.lua
 TrinketMenuGlobals.lua
 Locale.lua
 Locales\enUS.lua

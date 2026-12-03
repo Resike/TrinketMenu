@@ -4,6 +4,7 @@ local _G, math, string, table = _G, math, string, table
 
 local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local L = TrinketMenu_L
+local IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
 
 TrinketMenu.CheckOptInfo = {
 	{"ShowIcon", "ON", L.Opt_ShowIcon, L.Opt_ShowIcon_TT},
