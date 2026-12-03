@@ -1,51 +1,53 @@
---[[ TrinketMenuOpt.lua : Options and sort window for TrinketMenu ]]
+-- TrinketMenuOpt.lua : Options and sort window for TrinketMenu
 
 local _G, math, string, table = _G, math, string, table
 
+local L = TrinketMenu.L
+
 local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
-local L = TrinketMenu_L
 local IsForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
+local IsModernUI = IsRetail or IsForever -- Clients using the modern UI art and sizes
 
 TrinketMenu.CheckOptInfo = {
-	{"ShowIcon", "ON", L.Opt_ShowIcon, L.Opt_ShowIcon_TT},
-	{"SquareMinimap", "OFF", L.Opt_SquareMinimap, L.Opt_SquareMinimap_TT, "ShowIcon"},
-	{"CooldownCount", "OFF", L.Opt_CooldownCount, L.Opt_CooldownCount_TT},
-	{"CooldownCountBlizzard", "ON", L.Opt_CooldownCountBlizzard, L.Opt_CooldownCountBlizzard_TT},
-	{"CooldownCountOmniCC", "ON", L.Opt_CooldownCountOmniCC, L.Opt_CooldownCountOmniCC_TT},
-	{"TooltipFollow", "OFF", L.Opt_TooltipFollow, L.Opt_TooltipFollow_TT, "ShowTooltips"},
-	{"KeepOpen", "OFF", L.Opt_KeepOpen, L.Opt_KeepOpen_TT},
-	{"KeepDocked", "ON", L.Opt_KeepDocked, L.Opt_KeepDocked_TT},
-	{"Notify", "OFF", L.Opt_Notify, L.Opt_Notify_TT},
-	{"DisableToggle", "OFF", L.Opt_DisableToggle, L.Opt_DisableToggle_TT, "ShowIcon"},
-	{"NotifyChatAlso", "OFF", L.Opt_NotifyChatAlso, L.Opt_NotifyChatAlso_TT},
-	{"Locked", "OFF", L.Opt_Locked, L.Opt_Locked_TT},
-	{"ShowTooltips", "ON", L.Opt_ShowTooltips, L.Opt_ShowTooltips_TT},
-	{"NotifyThirty", "ON", L.Opt_NotifyThirty, L.Opt_NotifyThirty_TT},
-	{"MenuOnShift", "OFF", L.Opt_MenuOnShift, L.Opt_MenuOnShift_TT},
-	{"TinyTooltips", "OFF", L.Opt_TinyTooltips, L.Opt_TinyTooltips_TT, "ShowTooltips"},
-	{"SetColumns", "OFF", L.Opt_SetColumns, L.Opt_SetColumns_TT},
-	{"LargeCooldown", "ON", L.Opt_LargeCooldown, L.Opt_LargeCooldown_TT, "CooldownCount"},
-	{"ShowHotKeys", "ON", L.Opt_ShowHotKeys, L.Opt_ShowHotKeys_TT},
-	{"StopOnSwap", "OFF", L.Opt_StopOnSwap, L.Opt_StopOnSwap_TT},
-	{"HideOnLoad", "OFF", L.Opt_HideOnLoad, L.Opt_HideOnLoad_TT},
-	--{"RedRange", "OFF", L.Opt_RedRange, L.Opt_RedRange_TT},
-	{"HidePetBattle", "ON", L.Opt_HidePetBattle, L.Opt_HidePetBattle_TT},
-	{"MenuOnRight", "OFF", L.Opt_MenuOnRight, L.Opt_MenuOnRight_TT}
+	{"ShowIcon", "ON", L["Opt_ShowIcon"], L["Opt_ShowIcon_TT"]},
+	{"SquareMinimap", "OFF", L["Opt_SquareMinimap"], L["Opt_SquareMinimap_TT"], "ShowIcon"},
+	{"CooldownCount", "OFF", L["Opt_CooldownCount"], L["Opt_CooldownCount_TT"]},
+	{"CooldownCountBlizzard", "ON", L["Opt_CooldownCountBlizzard"], L["Opt_CooldownCountBlizzard_TT"]},
+	{"CooldownCountOmniCC", "ON", L["Opt_CooldownCountOmniCC"], L["Opt_CooldownCountOmniCC_TT"]},
+	{"TooltipFollow", "OFF", L["Opt_TooltipFollow"], L["Opt_TooltipFollow_TT"], "ShowTooltips"},
+	{"KeepOpen", "OFF", L["Opt_KeepOpen"], L["Opt_KeepOpen_TT"]},
+	{"KeepDocked", "ON", L["Opt_KeepDocked"], L["Opt_KeepDocked_TT"]},
+	{"Notify", "OFF", L["Opt_Notify"], L["Opt_Notify_TT"]},
+	{"DisableToggle", "OFF", L["Opt_DisableToggle"], L["Opt_DisableToggle_TT"], "ShowIcon"},
+	{"NotifyChatAlso", "OFF", L["Opt_NotifyChatAlso"], L["Opt_NotifyChatAlso_TT"]},
+	{"Locked", "OFF", L["Opt_Locked"], L["Opt_Locked_TT"]},
+	{"ShowTooltips", "ON", L["Opt_ShowTooltips"], L["Opt_ShowTooltips_TT"]},
+	{"NotifyThirty", "ON", L["Opt_NotifyThirty"], L["Opt_NotifyThirty_TT"]},
+	{"MenuOnShift", "OFF", L["Opt_MenuOnShift"], L["Opt_MenuOnShift_TT"]},
+	{"TinyTooltips", "OFF", L["Opt_TinyTooltips"], L["Opt_TinyTooltips_TT"], "ShowTooltips"},
+	{"SetColumns", "OFF", L["Opt_SetColumns"], L["Opt_SetColumns_TT"]},
+	{"LargeCooldown", "ON", L["Opt_LargeCooldown"], L["Opt_LargeCooldown_TT"], "CooldownCount"},
+	{"ShowHotKeys", "ON", L["Opt_ShowHotKeys"], L["Opt_ShowHotKeys_TT"]},
+	{"StopOnSwap", "OFF", L["Opt_StopOnSwap"], L["Opt_StopOnSwap_TT"]},
+	{"HideOnLoad", "OFF", L["Opt_HideOnLoad"], L["Opt_HideOnLoad_TT"]},
+	--{"RedRange", "OFF", L["Opt_RedRange"], L["Opt_RedRange_TT"]},
+	{"HidePetBattle", "ON", L["Opt_HidePetBattle"], L["Opt_HidePetBattle_TT"]},
+	{"MenuOnRight", "OFF", L["Opt_MenuOnRight"], L["Opt_MenuOnRight_TT"]}
 }
 
 TrinketMenu.TooltipInfo = {
-	{"TrinketMenu_LockButton", L.TT_LockButton, L.TT_LockButton_TT},
-	{"TrinketMenu_Trinket0Check", L.TT_Trinket0Check, L.TT_Trinket0Check_TT},
-	{"TrinketMenu_Trinket1Check", L.TT_Trinket1Check, L.TT_Trinket1Check_TT},
-	{"TrinketMenu_SortPriority", L.TT_SortPriority, L.TT_SortPriority_TT},
-	{"TrinketMenu_SortDelay", L.TT_SortDelay, L.TT_SortDelay_TT},
-	{"TrinketMenu_SortKeepEquipped", L.TT_SortKeepEquipped, L.TT_SortKeepEquipped_TT},
-	{"TrinketMenu_Profiles", L.TT_Profiles, L.TT_Profiles_TT},
-	{"TrinketMenu_Delete", L.TT_Delete, L.TT_Delete_TT},
-	{"TrinketMenu_ProfilesDelete", L.TT_ProfilesDelete, L.TT_ProfilesDelete_TT},
-	{"TrinketMenu_ProfilesLoad", L.TT_ProfilesLoad, L.TT_ProfilesLoad_TT},
-	{"TrinketMenu_ProfilesSave", L.TT_ProfilesSave, L.TT_ProfilesSave_TT},
-	{"TrinketMenu_ProfileName", L.TT_ProfileName, L.TT_ProfileName_TT}
+	{"TrinketMenu_LockButton", L["TT_LockButton"], L["TT_LockButton_TT"]},
+	{"TrinketMenu_Trinket0Check", L["TT_Trinket0Check"], L["TT_Trinket0Check_TT"]},
+	{"TrinketMenu_Trinket1Check", L["TT_Trinket1Check"], L["TT_Trinket1Check_TT"]},
+	{"TrinketMenu_SortPriority", L["TT_SortPriority"], L["TT_SortPriority_TT"]},
+	{"TrinketMenu_SortDelay", L["TT_SortDelay"], L["TT_SortDelay_TT"]},
+	{"TrinketMenu_SortKeepEquipped", L["TT_SortKeepEquipped"], L["TT_SortKeepEquipped_TT"]},
+	{"TrinketMenu_Profiles", L["TT_Profiles"], L["TT_Profiles_TT"]},
+	{"TrinketMenu_Delete", L["TT_Delete"], L["TT_Delete_TT"]},
+	{"TrinketMenu_ProfilesDelete", L["TT_ProfilesDelete"], L["TT_ProfilesDelete_TT"]},
+	{"TrinketMenu_ProfilesLoad", L["TT_ProfilesLoad"], L["TT_ProfilesLoad_TT"]},
+	{"TrinketMenu_ProfilesSave", L["TT_ProfilesSave"], L["TT_ProfilesSave_TT"]},
+	{"TrinketMenu_ProfileName", L["TT_ProfileName"], L["TT_ProfileName_TT"]}
 }
 
 function TrinketMenu.InitOptions()
@@ -61,8 +63,8 @@ function TrinketMenu.InitOptions()
 	end
 	TrinketMenu.Tab_OnClick(1)
 	table.insert(UISpecialFrames, "TrinketMenu_OptFrame")
-	TrinketMenu_Tab1:SetText(L.TabOptions)
-	TrinketMenu_Title:SetText(L.Title.." "..TrinketMenu_Version)
+	TrinketMenu_Tab1:SetText(L["TabOptions"])
+	TrinketMenu_Title:SetText(L["Title"].." "..TrinketMenu_Version)
 	TrinketMenu_OptFrame:SetBackdropBorderColor(.3, .3, .3, 1)
 	TrinketMenu_SubOptFrame:SetBackdropBorderColor(.3, .3, .3, 1)
 	if TrinketMenu.QueueInit then
@@ -71,17 +73,17 @@ function TrinketMenu.InitOptions()
 		TrinketMenu_OptFrame:SetHeight(356)
 		TrinketMenu_SubOptFrame:SetPoint("TOPLEFT", TrinketMenu_OptFrame, "TOPLEFT", 8, - 50)
 	else
-		TrinketMenu_OptStopOnSwap:Hide() -- remove StopOnSwap option if queue not loaded
-		TrinketMenu_Tab1:Hide() -- hide options tab if it's only tab
+		TrinketMenu_OptStopOnSwap:Hide() -- Remove StopOnSwap option if queue not loaded
+		TrinketMenu_Tab1:Hide() -- Hide options tab if it's only tab
 		TrinketMenu_OptFrame:SetHeight(300)
 		TrinketMenu_SubOptFrame:SetPoint("TOPLEFT", TrinketMenu_OptFrame, "TOPLEFT", 8, - 24)
 	end
 	TrinketMenu_OptColumnsSlider:SetValue(TrinketMenuOptions.Columns)
-	TrinketMenu_OptColumnsSliderText:SetText(L.ColumnsSlider:format(TrinketMenuOptions.Columns))
+	TrinketMenu_OptColumnsSliderText:SetText(L["ColumnsSlider"]:format(TrinketMenuOptions.Columns))
 	TrinketMenu_OptMainScaleSlider:SetValue(TrinketMenuPerOptions.MainScale)
-	TrinketMenu_OptMainScaleSliderText:SetText(format(L.MainScaleSlider, TrinketMenuPerOptions.MainScale))
+	TrinketMenu_OptMainScaleSliderText:SetText(format(L["MainScaleSlider"], TrinketMenuPerOptions.MainScale))
 	TrinketMenu_OptMenuScaleSlider:SetValue(TrinketMenuPerOptions.MenuScale)
-	TrinketMenu_OptMenuScaleSliderText:SetText(format(L.MenuScaleSlider, TrinketMenuPerOptions.MenuScale))
+	TrinketMenu_OptMenuScaleSliderText:SetText(format(L["MenuScaleSlider"], TrinketMenuPerOptions.MenuScale))
 	TrinketMenu.ReflectLock()
 	TrinketMenu.ReflectCooldownFont()
 	TrinketMenu.KeyBindingsChanged()
@@ -102,7 +104,7 @@ function TrinketMenu.OptFrame_OnShow()
 	end
 end
 
---[[ Minimap button ]]
+-- Minimap button
 
 function TrinketMenu.MoveMinimapButton()
 	local xpos, ypos
@@ -112,11 +114,11 @@ function TrinketMenu.MoveMinimapButton()
 		xpos = math.max(- 82, math.min(xpos, 84))
 		ypos = math.max(- 86, math.min(ypos, 82))
 	else
-		local radius = IsRetail and 102 or 78
+		local radius = IsModernUI and 102 or 78
 		xpos = radius * cos(TrinketMenuOptions.IconPos or 0)
 		ypos = radius * sin(TrinketMenuOptions.IconPos or 0)
 	end
-	if IsRetail then
+	if IsModernUI then
 		TrinketMenu_IconFrame:SetPoint("TOPLEFT", "Minimap", "TOPLEFT", 82 - xpos, ypos - 84)
 	else
 		TrinketMenu_IconFrame:SetPoint("TOPLEFT", "Minimap", "TOPLEFT", 54 - xpos, ypos - 56)
@@ -159,7 +161,7 @@ function TrinketMenu.MinimapButton_OnClick(button)
 	end
 end
 
---[[ CheckButton ]]
+-- CheckButton
 
 function TrinketMenu.ValidateChecks()
 	local check, button
@@ -195,7 +197,7 @@ function TrinketMenu.OptColumnsSlider_OnValueChanged(self, value)
 	end
 	if TrinketMenuOptions then
 		TrinketMenuOptions.Columns = self:GetValue()
-		TrinketMenu_OptColumnsSliderText:SetText(L.ColumnsSlider:format(TrinketMenuOptions.Columns))
+		TrinketMenu_OptColumnsSliderText:SetText(L["ColumnsSlider"]:format(TrinketMenuOptions.Columns))
 		if TrinketMenu_MenuFrame:IsVisible() then
 			TrinketMenu.BuildMenu()
 		end
@@ -213,7 +215,7 @@ function TrinketMenu.OptMainScaleSlider_OnValueChanged(self, value)
 	end
 	if TrinketMenuPerOptions then
 		TrinketMenuPerOptions.MainScale = self:GetValue()
-		TrinketMenu_OptMainScaleSliderText:SetText(format(L.MainScaleSlider, TrinketMenuPerOptions.MainScale))
+		TrinketMenu_OptMainScaleSliderText:SetText(format(L["MainScaleSlider"], TrinketMenuPerOptions.MainScale))
 		TrinketMenu_MainFrame:SetScale(TrinketMenuPerOptions.MainScale)
 	end
 end
@@ -229,7 +231,7 @@ function TrinketMenu.OptMenuScaleSlider_OnValueChanged(self, value)
 	end
 	if TrinketMenuPerOptions then
 		TrinketMenuPerOptions.MenuScale = self:GetValue()
-		TrinketMenu_OptMenuScaleSliderText:SetText(format(L.MenuScaleSlider, TrinketMenuPerOptions.MenuScale))
+		TrinketMenu_OptMenuScaleSliderText:SetText(format(L["MenuScaleSlider"], TrinketMenuPerOptions.MenuScale))
 		TrinketMenu_MenuFrame:SetScale(TrinketMenuPerOptions.MenuScale)
 	end
 end
@@ -324,8 +326,8 @@ function TrinketMenu.CheckButton_OnClick(self)
 		TrinketMenu.KeyBindingsChanged()
 	elseif self == TrinketMenu_OptShowIcon then
 		TrinketMenu.MoveMinimapButton()
-	--[[elseif self == TrinketMenu_OptRedRange then
-		TrinketMenu.ReflectRedRange()]]
+	--elseif self == TrinketMenu_OptRedRange then
+		--TrinketMenu.ReflectRedRange()
 	elseif self == TrinketMenu_OptMenuOnRight then
 		TrinketMenu.ReflectMenuOnRight()
 	elseif self == TrinketMenu_OptNotify or self == TrinketMenu_OptNotifyThirty then
@@ -384,7 +386,7 @@ function TrinketMenu.SetCooldownFont(button)
 	end
 end
 
---[[ Titlebar buttons ]]
+-- Titlebar buttons
 
 function TrinketMenu.SmallButton_OnClick(self)
 	PlaySound(856)
@@ -397,7 +399,7 @@ function TrinketMenu.SmallButton_OnClick(self)
 	end
 end
 
---[[ Tabs ]]
+-- Tabs
 
 function TrinketMenu.Tab_OnClick(id)
 	PlaySound(825)

@@ -61,7 +61,7 @@
 				self:RegisterForDrag("LeftButton")
 			</OnLoad>
 			<OnEnter>
-				TrinketMenu.OnTooltip(self, "TrinketMenu", (TrinketMenuOptions.DisableToggle == "ON") and TrinketMenu_L.MinimapTooltipNoToggle or TrinketMenu_L.MinimapTooltipDefault)
+				TrinketMenu.OnTooltip(self, "TrinketMenu", (TrinketMenuOptions.DisableToggle == "ON") and TrinketMenu.L["MinimapTooltipNoToggle"] or TrinketMenu.L["MinimapTooltipDefault"])
 			</OnEnter>
 			<OnLeave>
 				GameTooltip:Hide()
@@ -323,15 +323,15 @@
 							</Anchor>
 						</Anchors>
 					</CheckButton>
-					<!--<CheckButton name = "TrinketMenu_OptRedRange" inherits = "TrinketMenu_CheckButtonTemplate">
-						<Anchors>
-							<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_OptStopOnSwap" relativePoint = "BOTTOMLEFT">
-								<Offset>
-									<AbsDimension x = "0" y = "4"/>
-								</Offset>
-							</Anchor>
-						</Anchors>
-					</CheckButton>-->
+					<!--<CheckButton name = "TrinketMenu_OptRedRange" inherits = "TrinketMenu_CheckButtonTemplate">-->
+						<!--<Anchors>-->
+							<!--<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_OptStopOnSwap" relativePoint = "BOTTOMLEFT">-->
+								<!--<Offset>-->
+									<!--<AbsDimension x = "0" y = "4"/>-->
+								<!--</Offset>-->
+							<!--</Anchor>-->
+						<!--</Anchors>-->
+					<!--</CheckButton>-->
 					<CheckButton name = "TrinketMenu_OptHidePetBattle" inherits = "TrinketMenu_CheckButtonTemplate">
 						<Anchors>
 							<Anchor point = "TOPLEFT" relativeTo = "TrinketMenu_OptStopOnSwap" relativePoint = "BOTTOMLEFT">

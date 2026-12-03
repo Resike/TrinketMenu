@@ -1,6 +1,6 @@
-## Interface: 120100, 50504, 20506, 16001, 11509
+## Interface: 120107, 50504, 20506, 16001, 11509
 ## Title: TrinketMenu
-## Version: 12.1.0
+## Version: 12.1.7
 ## Author: Gello, Resike, Icewitts
 ## Notes: A lightweight addon that simplifies trinket management with an easy-to-use interface for quickly swapping and auto-rotating your trinkets.
 ## Notes-deDE: Eine leichte Erweiterung, die die Schmuckverwaltung mit einer benutzerfreundlichen Oberfläche zum schnellen Tauschen und automatischen Rotieren vereinfacht.
@@ -21,18 +21,18 @@
 Libs\LibStub\LibStub.lua
 
 Compat.lua
-TrinketMenuGlobals.lua
-Locale.lua
-Locales\enUS.lua
-Locales\deDE.lua
-Locales\esES.lua
-Locales\frFR.lua
-Locales\itIT.lua
-Locales\koKR.lua
-Locales\ptBR.lua
-Locales\ruRU.lua
-Locales\zhCN.lua
-Locales\zhTW.lua
+Backdrops.lua
+Localization\Localization.lua
+Localization\Localization-enUS.lua
+Localization\Localization-deDE.lua
+Localization\Localization-esES.lua
+Localization\Localization-frFR.lua
+Localization\Localization-itIT.lua
+Localization\Localization-koKR.lua
+Localization\Localization-ptBR.lua
+Localization\Localization-ruRU.lua
+Localization\Localization-zhCN.lua
+Localization\Localization-zhTW.lua
 TrinketMenu.lua
 TrinketMenu.xml
 TrinketMenuOpt.lua

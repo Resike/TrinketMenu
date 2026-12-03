@@ -1,8 +1,15 @@
-﻿TrinketMenu 12.0.6
+﻿TrinketMenu 12.1.7
 
 This is a mod to make swapping trinkets easier. It will display your two equipped trinkets in a bar. Mouseover on either trinket will display a menu of up to 30 trinkets in your bags to swap.
 
-__ What's New in 11.1.9 (Anniversary/BCC 2.5.5) __
+__ What's New in 12.1.7 __
+- Updated for Retail 12.1.7, Classic 5.5.4, Anniversary 2.5.6, Classic Era 1.15.9 and Forever 1.60.1
+- Added Forever client support (by Road-block)
+- Fixed TrinketMenu not showing on login until toggled (all clients)
+- Added localization: deDE, esES/esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW
+- Missing translations now fall back to the key name instead of erroring
+
+__ 11.1.9 (Anniversary/BCC 2.5.5) __
 Updated by: Icewitts (Spineshatter EU)
 - Fixed C_Item.IsEquippableItem() error that occurred when using trinkets
 - Added PreClick handlers to prevent secure action button validation errors
@@ -139,11 +146,11 @@ TrinketMenu.SetQueue(0 or 1,"ON" or "OFF" or "PAUSE" or "RESUME" or list)
 "RESUME" : Return queue to normal operation if it was paused
 
 some examples:
-/script TrinketMenu.SetQueue(1,"PAUSE") -- if queue is going, pause it
-/script TrinketMenu.SetQueue(1,"RESUME") -- if queue is paused, resume it
-/script TrinketMenu.SetQueue(1,"SORT","Earthstrike","Insignia of the Alliance","Diamond Flask") -- set sort
-/script TrinketMenu.SetQueue(0,"SORT","Lifestone","Darkmoon Card: Heroism") -- set sort
-/script TrinketMenu.SetQueue(1,"SORT","PVP Profile") -- set sort to "PVP Profile"
+/script TrinketMenu.SetQueue(1,"PAUSE") -- If queue is going, pause it
+/script TrinketMenu.SetQueue(1,"RESUME") -- If queue is paused, resume it
+/script TrinketMenu.SetQueue(1,"SORT","Earthstrike","Insignia of the Alliance","Diamond Flask") -- Set sort
+/script TrinketMenu.SetQueue(0,"SORT","Lifestone","Darkmoon Card: Heroism") -- Set sort
+/script TrinketMenu.SetQueue(1,"SORT","PVP Profile") -- Set sort to "PVP Profile"
 (a "stop the queue" is assumed at the end of the list)
 
 So in ItemRack if you want a different queue when in a raid or not:
@@ -153,13 +160,13 @@ trigger: RAID_ROSTER_UPDATE
 delay: 0.5
 script:
 if GetNumRaidMembers()>0 and not IR_INRAID then
-  IR_INRAID = 1
-  TrinketMenu.SetQueue(1,"SORT","Zandalarian Hero Badge","Force of Will")
+	IR_INRAID = 1
+	TrinketMenu.SetQueue(1,"SORT","Zandalarian Hero Badge","Force of Will")
 elseif IR_INRAID and GetNumRaidMembers()==0 then
-  IR_INRAID = nil
-  TrinketMenu.SetQueue(1,"SORT","Earthstrike","Diamond Flask","Defender of the Timbermaw")
+	IR_INRAID = nil
+	TrinketMenu.SetQueue(1,"SORT","Earthstrike","Diamond Flask","Defender of the Timbermaw")
 end
---[[ Changes trinket sort orders depending on whether in a raid or not ]]
+-- Changes trinket sort orders depending on whether in a raid or not
 
 or for some situation when you don't want trinkets swapping at all:
 
@@ -168,13 +175,13 @@ trigger: ZONE_CHANGED_NEW_AREA
 delay: 2
 script:
 if GetRealZoneText()=="Ironforge" and not IR_INIF then
-  IR_INIF = 1
-  TrinketMenu.SetQueue(0,"PAUSE")
+	IR_INIF = 1
+	TrinketMenu.SetQueue(0,"PAUSE")
 elseif IR_INIF and GetRealZoneText()~="Ironforge" then
-  IR_INIF = nil
-  TrinketMenu.SetQueue(0,"RESUME")
+	IR_INIF = nil
+	TrinketMenu.SetQueue(0,"RESUME")
 end
---[[ Pauses trinket slot 0 auto queue while in IF ]]
+-- Pauses trinket slot 0 auto queue while in IF
 
 __ FAQ for 3.x __
 

@@ -1,1 +1,0 @@
-TrinketMenu_L = {}
