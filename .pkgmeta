@@ -1,3 +1,6 @@
 package-as: TrinketMenu
 
 enable-nolib-creation: no
+
+ignore:
+    - .wowluarc.json

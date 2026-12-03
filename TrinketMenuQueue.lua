@@ -1,10 +1,15 @@
 -- TrinketMenuQueue : auto queue system
 
-local _G, type, string, tonumber, table, pairs, select = _G, type, string, tonumber, table, pairs, select
+local _G = _G
+local type = type
+local string = string
+local tonumber = tonumber
+local table = table
+local pairs = pairs
+local select = select
 
 local L = TrinketMenu.L
 
-local IsClassic = WOW_PROJECT_ID >= WOW_PROJECT_CLASSIC
 local IsVanillaClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 
 TrinketMenu.PausedQueue = { } -- 0 or 1 whether queue is paused
@@ -21,7 +26,7 @@ function TrinketMenu.QueueInit()
 	}
 	TrinketMenuQueue.Sort[0] = TrinketMenuQueue.Sort[0] or { }
 	TrinketMenuQueue.Sort[1] = TrinketMenuQueue.Sort[1] or { }
-	TrinketMenu_SubQueueFrame:SetBackdropBorderColor(.3, .3, .3,1)
+	TrinketMenu_SubQueueFrame:SetBackdropBorderColor(.3, .3, .3, 1)
 	TrinketMenu_ProfilesFrame:SetBackdropBorderColor(.3, .3, .3, 1)
 	TrinketMenu_ProfilesListFrame:SetBackdropBorderColor(.3, .3, .3, 1)
 	TrinketMenu_SortPriorityText:SetText(L["Priority"])
@@ -104,7 +109,7 @@ function TrinketMenu.PopulateSort(which)
 	if id ~= 0 then
 		TrinketMenu.AddToSort(which, id)
 	end
-	local _, equipLoc, id
+	local _, equipLoc
 	for i = 0, 4 do
 		for j = 1, TrinketMenu.GetContainerNumSlots(i) do
 			id = TrinketMenu.GetID(i, j)
@@ -122,7 +127,7 @@ function TrinketMenu.SortScrollFrameUpdate()
 	local list = TrinketMenuQueue.Sort[TrinketMenu.CurrentlySorting]
 	FauxScrollFrame_Update(TrinketMenu_SortScroll, list and #list or 0, 9, 24)
 	if list and list[1] then
-		local r, g, b, found
+		local r, g, b
 		local texture, name, quality, idx
 		local item, itemName, itemIcon
 		for i = 1, 9 do
@@ -462,7 +467,7 @@ function TrinketMenu.SetQueue(which, ...)
 		local inv, bag, slot
 		wipe(TrinketMenuQueue.Sort[which])
 		--table.setn(TrinketMenuQueue.Sort[which], 0)
-		local profile = TrinketMenu.GetProfileID((select(2,...)))
+		local profile = TrinketMenu.GetProfileID((select(2, ...)))
 		if profile then
 			for i = 2, #TrinketMenuQueue.Profiles[profile] do
 				table.insert(TrinketMenuQueue.Sort[which], TrinketMenuQueue.Profiles[profile][i])

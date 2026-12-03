@@ -4,7 +4,16 @@ TrinketMenu = TrinketMenu or { }
 local _, addonTable = ...
 local Compat = addonTable.Compat
 
-local _G, math, tonumber, string, type, pairs, ipairs, table, select, format = _G, math, tonumber, string, type, pairs, ipairs, table, select, string.format
+local _G = _G
+local math = math
+local tonumber = tonumber
+local string = string
+local type = type
+local pairs = pairs
+local ipairs = ipairs
+local table = table
+local select = select
+local format = string.format
 local Masque = LibStub("Masque", true)
 local L = TrinketMenu.L
 
@@ -23,7 +32,7 @@ TrinketMenu.REQUIRES_ENGINEERING = UNIT_SKINNABLE_BOLTS -- From tooltip when Get
 
 function TrinketMenu.LoadDefaults()
 	TrinketMenuOptions = TrinketMenuOptions or {
-		IconPos = - 100,				-- Angle of initial minimap icon position
+		IconPos = -100,					-- Angle of initial minimap icon position
 		ShowIcon = "ON",				-- Whether to show the minimap button
 		SquareMinimap = "OFF",			-- Whether the minimap is square instead of circular
 		CooldownCount = "OFF",			-- Whether to display numerical cooldown counters
@@ -89,25 +98,25 @@ TrinketMenu.Corners = {"TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT"}
 -- x/ystart = starting offset when building a menu, relativePoint MenuDock
 if IsModernUI then
 	TrinketMenu.DockStats = {
-		["TOPRIGHTTOPLEFT"] =			{ xoff = -7, yoff = 0, xdir = 1, ydir = - 1, xstart = 4, ystart = -4 },
+		["TOPRIGHTTOPLEFT"] =			{ xoff = -7, yoff = 0, xdir = 1, ydir = -1, xstart = 4, ystart = -4 },
 		["BOTTOMRIGHTBOTTOMLEFT"] = 	{ xoff = -7, yoff = 0, xdir = 1, ydir = 1, xstart = 4, ystart = 48 },
-		["TOPLEFTTOPRIGHT"] =			{ xoff = 7, yoff = 0, xdir = - 1, ydir = -1, xstart = -48, ystart = -4 },
-		["BOTTOMLEFTBOTTOMRIGHT"] =		{ xoff = 7, yoff = 0, xdir = - 1, ydir = 1, xstart = -48, ystart = 48 },
+		["TOPLEFTTOPRIGHT"] =			{ xoff = 7, yoff = 0, xdir = -1, ydir = -1, xstart = -48, ystart = -4 },
+		["BOTTOMLEFTBOTTOMRIGHT"] =		{ xoff = 7, yoff = 0, xdir = -1, ydir = 1, xstart = -48, ystart = 48 },
 		["TOPRIGHTBOTTOMRIGHT"] =		{ xoff = 0, yoff = -7, xdir = -1, ydir = 1, xstart = -48, ystart = 48 },
-		["BOTTOMRIGHTTOPRIGHT"] =		{ xoff = 0, yoff = 7, xdir = - 1, ydir = -1, xstart = -48, ystart = -4 },
+		["BOTTOMRIGHTTOPRIGHT"] =		{ xoff = 0, yoff = 7, xdir = -1, ydir = -1, xstart = -48, ystart = -4 },
 		["TOPLEFTBOTTOMLEFT"] =			{ xoff = 0, yoff = -7, xdir = 1, ydir = 1, xstart = 4, ystart = 48 },
-		["BOTTOMLEFTTOPLEFT"] =			{ xoff = 0, yoff = 7, xdir = 1, ydir = - 1, xstart = 4, ystart = -4 }
+		["BOTTOMLEFTTOPLEFT"] =			{ xoff = 0, yoff = 7, xdir = 1, ydir = -1, xstart = 4, ystart = -4 }
 	}
 else
 	TrinketMenu.DockStats = {
-		["TOPRIGHTTOPLEFT"] =			{ xoff = -12, yoff = 0, xdir = 1, ydir = - 1, xstart = 8, ystart = -8 },
+		["TOPRIGHTTOPLEFT"] =			{ xoff = -12, yoff = 0, xdir = 1, ydir = -1, xstart = 8, ystart = -8 },
 		["BOTTOMRIGHTBOTTOMLEFT"] = 	{ xoff = -12, yoff = 0, xdir = 1, ydir = 1, xstart = 8, ystart = 44 },
 		["TOPLEFTTOPRIGHT"] =			{ xoff = 12, yoff = 0, xdir = -1, ydir = -1, xstart = -44, ystart = -8 },
 		["BOTTOMLEFTBOTTOMRIGHT"] =		{ xoff = 12, yoff = 0, xdir = -1, ydir = 1, xstart = -44, ystart = 44 },
 		["TOPRIGHTBOTTOMRIGHT"] =		{ xoff = 0, yoff = -12, xdir = -1, ydir = 1, xstart = -44, ystart = 44 },
 		["BOTTOMRIGHTTOPRIGHT"] =		{ xoff = 0, yoff = 12, xdir = -1, ydir = -1, xstart = -44, ystart = -8 },
 		["TOPLEFTBOTTOMLEFT"] =			{ xoff = 0, yoff = -12, xdir = 1, ydir = 1, xstart = 8, ystart = 44 },
-		["BOTTOMLEFTTOPLEFT"] =			{ xoff = 0, yoff = 12, xdir = 1, ydir = - 1, xstart = 8, ystart = -8 }
+		["BOTTOMLEFTTOPLEFT"] =			{ xoff = 0, yoff = 12, xdir = 1, ydir = -1, xstart = 8, ystart = -8 }
 	}
 end
 
@@ -328,7 +337,9 @@ function TrinketMenu.BuildMenu()
 end
 
 function TrinketMenu.Initialize()
-	if TrinketMenu._init then return end
+	if TrinketMenu._init then
+		return
+	end
 	local options = TrinketMenuOptions
 	-- Set skin
 	if (Masque and not TrinketMenu.MasqueGroup) then
@@ -907,35 +918,35 @@ function TrinketMenu.DockingMenu()
 	local mainscale = TrinketMenu_MainFrame:GetScale()
 	local menuscale = TrinketMenu_MenuFrame:GetScale()
 	local near = TrinketMenu.Near
-	if near(main:GetRight() * mainscale,menu:GetLeft() * menuscale) then
-		if near(main:GetTop() * mainscale,menu:GetTop() * menuscale) then
+	if near(main:GetRight() * mainscale, menu:GetLeft() * menuscale) then
+		if near(main:GetTop() * mainscale, menu:GetTop() * menuscale) then
 			TrinketMenuPerOptions.MainDock = "TOPRIGHT"
 			TrinketMenuPerOptions.MenuDock = "TOPLEFT"
-		elseif near(main:GetBottom() * mainscale,menu:GetBottom() * menuscale) then
+		elseif near(main:GetBottom() * mainscale, menu:GetBottom() * menuscale) then
 			TrinketMenuPerOptions.MainDock = "BOTTOMRIGHT"
 			TrinketMenuPerOptions.MenuDock = "BOTTOMLEFT"
 		end
-	elseif near(main:GetLeft() * mainscale,menu:GetRight() * menuscale) then
-		if near(main:GetTop() * mainscale,menu:GetTop() * menuscale) then
+	elseif near(main:GetLeft() * mainscale, menu:GetRight() * menuscale) then
+		if near(main:GetTop() * mainscale, menu:GetTop() * menuscale) then
 			TrinketMenuPerOptions.MainDock = "TOPLEFT"
 			TrinketMenuPerOptions.MenuDock = "TOPRIGHT"
-		elseif near(main:GetBottom() * mainscale,menu:GetBottom() * menuscale) then
+		elseif near(main:GetBottom() * mainscale, menu:GetBottom() * menuscale) then
 			TrinketMenuPerOptions.MainDock = "BOTTOMLEFT"
 			TrinketMenuPerOptions.MenuDock = "BOTTOMRIGHT"
 		end
-	elseif near(main:GetRight() * mainscale,menu:GetRight() * menuscale) then
-		if near(main:GetTop() * mainscale,menu:GetBottom() * menuscale) then
+	elseif near(main:GetRight() * mainscale, menu:GetRight() * menuscale) then
+		if near(main:GetTop() * mainscale, menu:GetBottom() * menuscale) then
 			TrinketMenuPerOptions.MainDock = "TOPRIGHT"
 			TrinketMenuPerOptions.MenuDock = "BOTTOMRIGHT"
-		elseif near(main:GetBottom() * mainscale,menu:GetTop() * menuscale) then
+		elseif near(main:GetBottom() * mainscale, menu:GetTop() * menuscale) then
 			TrinketMenuPerOptions.MainDock = "BOTTOMRIGHT"
 			TrinketMenuPerOptions.MenuDock = "TOPRIGHT"
 		end
-	elseif near(main:GetLeft() * mainscale,menu:GetLeft() * menuscale) then
-		if near(main:GetTop() * mainscale,menu:GetBottom() * menuscale) then
+	elseif near(main:GetLeft() * mainscale, menu:GetLeft() * menuscale) then
+		if near(main:GetTop() * mainscale, menu:GetBottom() * menuscale) then
 			TrinketMenuPerOptions.MainDock = "TOPLEFT"
 			TrinketMenuPerOptions.MenuDock = "BOTTOMLEFT"
-		elseif near(main:GetBottom() * mainscale,menu:GetTop() * menuscale) then
+		elseif near(main:GetBottom() * mainscale, menu:GetTop() * menuscale) then
 			TrinketMenuPerOptions.MainDock = "BOTTOMLEFT"
 			TrinketMenuPerOptions.MenuDock = "TOPLEFT"
 		end
@@ -967,7 +978,7 @@ end
 function TrinketMenu.UpdateMenuCooldowns()
 	local start, duration, enable
 	for i = 1, TrinketMenu.NumberOfTrinkets do
-		start,duration,enable = TrinketMenu.GetContainerItemCooldown(TrinketMenu.BaggedTrinkets[i].bag, TrinketMenu.BaggedTrinkets[i].slot)
+		start, duration, enable = TrinketMenu.GetContainerItemCooldown(TrinketMenu.BaggedTrinkets[i].bag, TrinketMenu.BaggedTrinkets[i].slot)
 		CooldownFrame_Set(_G["TrinketMenu_Menu"..i.."Cooldown"], start, duration, enable)
 	end
 	TrinketMenu.WriteMenuCooldowns()

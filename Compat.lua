@@ -2,8 +2,8 @@ local _, addonTable = ...
 
 addonTable.Compat = CreateFrame("Frame")
 
-local MouseIsOver = function()
-	return
+local MouseIsOver = function(region)
+	-- No-op fallback
 end
 
 if _G.MouseIsOver then
@@ -11,8 +11,7 @@ if _G.MouseIsOver then
 end
 
 if addonTable.Compat.IsMouseOver then
-	MouseIsOver = function(...)
-		local region = ...
+	MouseIsOver = function(region)
 		if region then
 			if region.IsForbidden and region:IsForbidden() then
 				return
@@ -23,6 +22,7 @@ if addonTable.Compat.IsMouseOver then
 	end
 end
 
+---@class BackdropTemplatePolyfillMixin : BackdropTemplateMixin
 local BackdropTemplatePolyfillMixin = {}
 
 function BackdropTemplatePolyfillMixin:OnBackdropLoaded()
@@ -48,7 +48,7 @@ function BackdropTemplatePolyfillMixin:OnBackdropLoaded()
 	end
 
 	if self.backdropBorderBlendMode then
-		self:SetBackdropBorderBlendMode(self.backdropBorderBlendMode)
+		self:SetBorderBlendMode(self.backdropBorderBlendMode)
 	end
 end
 
@@ -81,7 +81,7 @@ function BackdropTemplatePolyfillMixin:HasBackdropInfo(backdropInfo)
 	return self.backdropInfo == backdropInfo
 end
 
-function BackdropTemplatePolyfillMixin:SetBorderBlendMode()
+function BackdropTemplatePolyfillMixin:SetBorderBlendMode(blendMode)
 	-- The pre-9.x API doesn't support setting blend modes for backdrop
 	-- borders, so this is a no-op that just exists in case we ever assume
 	-- it exists.
@@ -95,6 +95,7 @@ function BackdropTemplatePolyfillMixin:SetupTextureCoordinates()
 	-- Deliberate no-op as texture coordinates are handled C-side pre-9.x.
 end
 
+---@class TrinketMenuBackdropTemplateMixin : BackdropTemplateMixin
 TrinketMenuBackdropTemplateMixin = CreateFromMixins(BackdropTemplateMixin or BackdropTemplatePolyfillMixin)
 
 -- Shortcuts

@@ -1,0 +1,24 @@
+{
+	"$schema": "https://raw.githubusercontent.com/TradeSkillMaster/wowlua-ls/main/editors/vscode/wowluarc.schema.json",
+	"ignore": ["Libs/"],
+	"globals": {
+		"write": [
+			"TrinketMenu",
+			"TrinketMenu_Version",
+			"TRINKETMENU_*"
+		],
+		"read": [
+			"TrinketMenu_*",
+			"MikSBT",
+			"SCT_Display",
+			"Parrot",
+			"xCT",
+			"xCT3",
+			"xCT_Plus",
+			"SHOW_COMBAT_TEXT",
+			"CombatText_AddMessage",
+			"CombatText_StandardScroll",
+			"UIERRORS_HOLD_TIME"
+		]
+	}
+}

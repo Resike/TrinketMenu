@@ -1,6 +1,9 @@
 -- TrinketMenuOpt.lua : Options and sort window for TrinketMenu
 
-local _G, math, string, table = _G, math, string, table
+local _G = _G
+local math = math
+local string = string
+local table = table
 
 local L = TrinketMenu.L
 
@@ -71,12 +74,12 @@ function TrinketMenu.InitOptions()
 		TrinketMenu.QueueInit()
 		TrinketMenu_Tab1:Show()
 		TrinketMenu_OptFrame:SetHeight(356)
-		TrinketMenu_SubOptFrame:SetPoint("TOPLEFT", TrinketMenu_OptFrame, "TOPLEFT", 8, - 50)
+		TrinketMenu_SubOptFrame:SetPoint("TOPLEFT", TrinketMenu_OptFrame, "TOPLEFT", 8, -50)
 	else
 		TrinketMenu_OptStopOnSwap:Hide() -- Remove StopOnSwap option if queue not loaded
 		TrinketMenu_Tab1:Hide() -- Hide options tab if it's only tab
 		TrinketMenu_OptFrame:SetHeight(300)
-		TrinketMenu_SubOptFrame:SetPoint("TOPLEFT", TrinketMenu_OptFrame, "TOPLEFT", 8, - 24)
+		TrinketMenu_SubOptFrame:SetPoint("TOPLEFT", TrinketMenu_OptFrame, "TOPLEFT", 8, -24)
 	end
 	TrinketMenu_OptColumnsSlider:SetValue(TrinketMenuOptions.Columns)
 	TrinketMenu_OptColumnsSliderText:SetText(L["ColumnsSlider"]:format(TrinketMenuOptions.Columns))
@@ -111,8 +114,8 @@ function TrinketMenu.MoveMinimapButton()
 	if TrinketMenuOptions.SquareMinimap == "ON" then
 		xpos = 110 * cos(TrinketMenuOptions.IconPos or 0)
 		ypos = 110 * sin(TrinketMenuOptions.IconPos or 0)
-		xpos = math.max(- 82, math.min(xpos, 84))
-		ypos = math.max(- 86, math.min(ypos, 82))
+		xpos = math.max(-82, math.min(xpos, 84))
+		ypos = math.max(-86, math.min(ypos, 82))
 	else
 		local radius = IsModernUI and 102 or 78
 		xpos = radius * cos(TrinketMenuOptions.IconPos or 0)
@@ -182,7 +185,7 @@ function TrinketMenu.ValidateChecks()
 		end
 	end
 	TrinketMenu_OptColumnsSlider:SetAlpha((TrinketMenuOptions.SetColumns == "ON") and 1 or .5)
-	TrinketMenu_OptColumnsSlider:EnableMouse((TrinketMenuOptions.SetColumns == "ON") and 1 or 0)
+	TrinketMenu_OptColumnsSlider:EnableMouse(TrinketMenuOptions.SetColumns == "ON")
 	TrinketMenu_OptColumnsSlider:SetValue(TrinketMenuOptions.Columns)
 end
 
@@ -346,7 +349,7 @@ function TrinketMenu.ReflectLock()
 	TrinketMenu_MainFrame:SetBackdropBorderColor(c, c, c, c * 2)
 	TrinketMenu_MenuFrame:SetBackdropColor(c, c, c, c)
 	TrinketMenu_MenuFrame:SetBackdropBorderColor(c, c, c, c * 2)
-	TrinketMenu_MenuFrame:EnableMouse(c * 2)
+	TrinketMenu_MenuFrame:EnableMouse(TrinketMenuOptions.Locked ~= "ON")
 	if TrinketMenuOptions.Locked == "ON" then
 		TrinketMenu_OptLocked:SetChecked(true)
 	else
